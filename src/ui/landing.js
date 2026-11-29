@@ -6,15 +6,22 @@ export function generateLanding() {
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>FlareGuard — Cloudflare Security Posture Management</title>
 <meta name="description" content="Open-source Cloudflare configuration auditor. 38 checks mapped to NIST SP 800-53, CIS Controls v8, NIST AI RMF and OWASP LLM Top 10, with SARIF and OSCAL output. Runs as a Worker, no infrastructure required."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --orange:#f38020;--orange-light:#ffa040;--orange-dim:#f3802020;
   --dark:#0f0f0f;--surface:#1a1a1a;--surface2:#242424;--border:#2e2e2e;
-  --text:#f0f0f0;--muted:#888;--pass:#22c55e;--fail:#ef4444;--warn:#f59e0b;--critical:#7c3aed;
+  --text:#f0f0f0;--muted:#9aa0a8;--faint:#777;--pass:#22c55e;--fail:#ef4444;--warn:#f59e0b;--critical:#a78bfa;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --mono:ui-monospace,'SF Mono',Monaco,monospace;
 }
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dark);color:var(--text);line-height:1.6}
+body{font-family:var(--sans);background:var(--dark);color:var(--text);line-height:1.6}
+h1,h2,h3,h4,.nav-logo,.section-title,.stat-num,.score-circle,.demo-score>div>div:first-child{font-family:var(--display)}
 
 /* NAV */
 nav{position:sticky;top:0;z-index:100;background:rgba(15,15,15,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.75rem 2rem;display:flex;align-items:center;gap:1rem}
@@ -35,6 +42,8 @@ nav{position:sticky;top:0;z-index:100;background:rgba(15,15,15,.9);backdrop-filt
 .btn-cta:hover{opacity:.88;color:#fff}
 .btn-ghost{display:inline-block;border:1.5px solid var(--border);color:var(--muted);padding:.8rem 2rem;border-radius:8px;font-weight:600;font-size:1rem;text-decoration:none;transition:all .15s}
 .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.hero-note{display:block;max-width:540px;margin:1.6rem auto 0;font-size:.85rem;color:var(--muted);line-height:1.5}
+.hero-note b{color:var(--text);font-weight:600}
 .hero-cmd{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1.75rem auto 0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-family:'SF Mono',Monaco,monospace;font-size:.85rem;color:var(--text)}
 .hero-cmd .hc-prompt{color:var(--orange);font-weight:700}
 .hero-cmd .hc-copy{margin-left:.4rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.25rem .6rem;border-radius:5px;cursor:pointer;font-family:inherit}
@@ -94,20 +103,21 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:0}
 .demo-stat .v{font-size:1.3rem;font-weight:800}
 .demo-stat .l{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .demo-findings{padding:1rem 1.5rem;display:flex;flex-direction:column;gap:.6rem}
-.demo-finding{border-left:3px solid var(--border);padding:.7rem 1rem;border-radius:0 6px 6px 0;background:var(--surface2);display:flex;align-items:flex-start;gap:.75rem}
+.demo-finding{border:1px solid var(--border);border-left:3px solid var(--border);padding:.7rem 1rem;border-radius:0 10px 10px 0;background:var(--surface2);display:flex;align-items:flex-start;gap:.75rem}
 .demo-finding.FAIL{border-left-color:var(--fail)}
 .demo-finding.PASS{border-left-color:var(--pass)}
 .demo-finding.WARN{border-left-color:var(--warn)}
 .df-badges{display:flex;flex-direction:column;gap:.3rem;align-items:center;flex-shrink:0;min-width:54px}
-.df-sev,.df-status{font-size:.6rem;font-weight:800;padding:.15rem .4rem;border-radius:3px;text-align:center;width:100%}
-.df-status-FAIL{background:rgba(239,68,68,.2);color:#fca5a5}
-.df-status-PASS{background:rgba(34,197,94,.2);color:#86efac}
-.df-status-WARN{background:rgba(245,158,11,.2);color:#fcd34d}
+.df-sev,.df-status{font-size:.6rem;font-weight:700;letter-spacing:.03em;padding:.18rem .35rem;border-radius:5px;text-align:center;width:100%}
+.df-status{background:transparent;border:1px solid currentColor}
+.df-status-FAIL{color:#fca5a5}
+.df-status-PASS{color:#86efac}
+.df-status-WARN{color:#fcd34d}
 .df-info{flex:1;min-width:0}
 .df-name{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.2rem}
 .df-msg{font-size:.75rem;color:var(--muted)}
 .df-controls{display:flex;gap:.4rem;margin-top:.35rem;flex-wrap:wrap}
-.df-ctrl{font-size:.65rem;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:.1rem .4rem;border-radius:3px}
+.df-ctrl{font-family:var(--mono);font-size:.64rem;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:.12rem .4rem;border-radius:5px}
 
 /* PILLARS */
 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem}
@@ -158,6 +168,7 @@ footer a{color:var(--orange);text-decoration:none}
   <p>Mainstream CSPM tools cover AWS, GCP, and Azure infrastructure.<br/>FlareGuard audits your Cloudflare zone configuration against a YAML baseline.</p>
   <a class="btn-cta" href="#run">Run it →</a>
   <a class="btn-ghost" href="https://github.com/harshadk99/flareguard" target="_blank">View on GitHub</a>
+  <div class="hero-note">Audits <b>configuration, not code</b>: the posture companion to source-code auditors.</div>
 
   <div class="hero-cmd">
     <span class="hc-prompt">$</span>
@@ -167,7 +178,7 @@ footer a{color:var(--orange);text-decoration:none}
 
   <div class="stats-bar">
     <div class="stat-item"><div class="stat-num">38</div><div class="stat-label">Security checks</div></div>
-    <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Categories</div></div>
+    <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Categories</div></div>
     <div class="stat-item"><div class="stat-num">NIST</div><div class="stat-label">SP 800-53 Rev 5</div></div>
     <div class="stat-item"><div class="stat-num">CIS</div><div class="stat-label">Controls v8</div></div>
     <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Infrastructure needed</div></div>

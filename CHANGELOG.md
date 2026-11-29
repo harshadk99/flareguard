@@ -2,6 +2,26 @@
 
 All notable changes to FlareGuard will be documented in this file.
 
+## [2.2.0] - 2026-11-29
+
+Brings the published CLI up to the full live check set: **38 checks across 15 categories**.
+
+### Added
+- **AI Gateway checks** (account-scoped): authenticated gateway, Guardrails / prompt-injection protection, rate limiting, and log collection. Mapped to NIST AI RMF 1.0 and OWASP LLM Top 10 2025. Fail-safe: indeterminate fields are excluded rather than falsely failed.
+- **DNS hygiene checks**: CAA, SPF, and enforcing DMARC (`p=none` is treated as a failure). Missing SPF/DMARC is a warning, since not every zone sends mail.
+- **Origin Post-Quantum Encryption check** — audits the edge→origin leg (client→edge PQC is automatic).
+- **Network policy plane checks**: Zero Trust Gateway information-flow enforcement (NIST AC-4) and stale-tunnel detection (CA-9).
+- **OSCAL assessment-results export** (`--oscal <file>`): NIST OSCAL 1.1.2 with control-level pass/fail, alongside the existing SARIF output.
+- **NIST AI RMF 1.0** and **OWASP LLM Top 10 2025** as first-class, versioned framework mappings (added to NIST SP 800-53 Rev 5 and CIS Controls v8).
+- **Agent skill** (`cloudflare-config-audit`): lets a coding agent run a CSPM audit and interpret findings — the configuration-posture complement to source-code auditors.
+
+### Changed
+- **UI rebuilt on Hono + JSX (server-rendered)** with a premium-dark interface: server-rendered sample report, findings grouped by category with framework control cards, and client-side JSON/SARIF/OSCAL export. Fonts are self-hosted and the Content-Security-Policy is tightened to `script-src 'self'` (no inline scripts).
+
+### Fixed
+- AI Gateway: an absent `guardrails` configuration is now a definite failure rather than indeterminate.
+- CI: dependency and GitHub Actions version bumps; cross-platform lockfile so `npm ci` passes on Linux.
+
 ## [2.1.0] - 2026-11-28
 
 ### Added

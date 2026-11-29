@@ -41,8 +41,10 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Ensure npm supports OIDC trusted publishing (>= 11.5.1)
-        run: npm install -g npm@latest
+      - name: Pin npm to an OIDC-capable 11.x (>= 11.5.1)
+        # Not npm@latest: npm 12 blocks remote tarball fetches by default
+        # (EALLOWREMOTE), and 11.x is the stable line for OIDC trusted publishing.
+        run: npm install -g npm@11
 
       - name: Install dependencies
         run: npm ci

@@ -5,21 +5,36 @@ export function generateDashboard() {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>FlareGuard — Zone Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --orange:#f38020;--dark:#1d1d1d;--gray:#404041;
-      --bg:#f6f6f6;--card:#ffffff;--border:#e5e7eb;
-      --pass:#22c55e;--fail:#ef4444;--warn:#f59e0b;--na:#94a3b8;--critical:#7c3aed;
+      --orange:#f38020;--accent:#f38020;--accent-ink:#9a4f10;
+      --bg:#f5f6f8;--surface:#ffffff;--surface-2:#f0f2f5;--card:#ffffff;
+      --border:#e3e7ec;--fg:#18202b;--neutral:#1d1d1d;--gray:#404041;
+      --muted:#5a6675;--faint:#8a95a3;
+      --critical:#8b2fc9;--high:#dc2626;--med:#c2710c;--low:#2563eb;
+      --pass:#15934a;--fail:#d92d20;--warn:#c2710c;--na:#8b97a6;--error:#64748b;
+      --pass-bg:#e8f6ee;--fail-bg:#fdecea;--warn-bg:#fbf1e3;
+      --ring-track:#e8ebef;
+      --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);
+      --shadow-lg:0 4px 16px rgba(16,24,40,.10);
+      --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+      --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --display:"Space Grotesk","Inter",system-ui,sans-serif;
     }
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--dark);line-height:1.5}
+    body{font-family:var(--sans);background:var(--bg);color:var(--fg);line-height:1.5;font-size:15px}
+    h1,h2,h3,h4{font-family:var(--display);line-height:1.25}
+    .mono{font-family:var(--mono)}
 
     /* NAV */
     nav{background:var(--orange);color:#fff;padding:.75rem 2rem;display:flex;align-items:center;gap:1rem}
-    nav a.logo{font-size:1.1rem;font-weight:800;color:#fff;text-decoration:none;letter-spacing:-.5px}
-    nav a.back{margin-left:auto;color:rgba(255,255,255,.8);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.35rem}
+    nav a.logo{font-family:var(--display);font-size:1.1rem;font-weight:700;color:#fff;text-decoration:none;letter-spacing:-.3px}
+    nav a.back{margin-left:auto;color:rgba(255,255,255,.85);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.35rem}
     nav a.back:hover{color:#fff}
-    nav .nav-sub{font-size:.8rem;opacity:.75}
+    nav .nav-sub{font-size:.8rem;opacity:.8}
 
     /* LAYOUT */
     .container{max-width:1100px;margin:2rem auto;padding:0 1.5rem}
@@ -27,124 +42,158 @@ export function generateDashboard() {
     @media(max-width:700px){.grid-2{grid-template-columns:1fr}}
 
     /* CARDS */
-    .card{background:var(--card);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:1.5rem}
-    .card-title{font-size:.75rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:1.5rem}
+    .card-title{font-size:.72rem;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem}
 
     /* FORM */
     .form-group{margin-bottom:1rem}
     label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.35rem;color:var(--gray)}
-    input[type=text],input[type=password]{width:100%;padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:6px;font-size:.9rem;outline:none;transition:border-color .2s;background:#fff}
+    input[type=text],input[type=password]{width:100%;padding:.6rem .75rem;border:1.5px solid var(--border);border-radius:8px;font-size:.9rem;outline:none;transition:border-color .2s;background:var(--surface);color:var(--fg);font-family:inherit}
     input:focus{border-color:var(--orange)}
-    .hint{font-size:.72rem;color:#6b7280;margin-top:.25rem}
-    .intro{font-size:.82rem;color:#4b5563;margin-bottom:1rem;line-height:1.5}
-    .empty-state{text-align:center;color:#6b7280;padding:2.5rem 1rem}
-    .empty-state .es-icon{font-size:1.6rem;margin-bottom:.5rem;opacity:.55}
-    .empty-state .es-title{font-weight:700;color:#4b5563;font-size:.9rem;margin-bottom:.3rem}
-    .empty-state .es-sub{font-size:.78rem}
+    .hint{font-size:.72rem;color:var(--muted);margin-top:.25rem}
+    .intro{font-size:.84rem;color:var(--muted);margin-bottom:1rem;line-height:1.55}
+    .empty-state{text-align:center;color:var(--muted);padding:2.5rem 1rem}
+    .empty-state .es-icon{font-size:1.8rem;margin-bottom:.6rem;opacity:.5}
+    .empty-state .es-title{font-family:var(--display);font-weight:700;color:var(--fg);font-size:.95rem;margin-bottom:.35rem}
+    .empty-state .es-sub{font-size:.8rem;max-width:34ch;margin:0 auto}
     .btn-row{display:flex;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap}
-    .btn{padding:.5rem 1.1rem;border:none;border-radius:6px;cursor:pointer;font-size:.875rem;font-weight:600;transition:opacity .2s}
+    .btn{padding:.52rem 1.1rem;border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:600;transition:opacity .2s,border-color .2s;font-family:inherit}
     .btn:disabled{opacity:.45;cursor:not-allowed}
     .btn-primary{background:var(--orange);color:#fff}
-    .btn-secondary{background:var(--dark);color:#fff}
-    .btn-outline{background:transparent;border:1.5px solid var(--orange);color:var(--orange)}
-    .btn:not(:disabled):hover{opacity:.85}
+    .btn-secondary{background:var(--neutral);color:#fff}
+    .btn-outline{background:transparent;border-color:var(--orange);color:var(--accent-ink)}
+    .btn:not(:disabled):hover{opacity:.88}
 
     /* TABS */
-    .tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.5rem}
-    .tab{padding:.6rem 1.25rem;cursor:pointer;font-size:.875rem;font-weight:600;color:#888;border-bottom:2.5px solid transparent;margin-bottom:-2px;background:none;border-left:none;border-right:none;border-top:none}
-    .tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+    .tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap}
+    .tab{font-family:var(--display);padding:.6rem 1.25rem;cursor:pointer;font-size:.875rem;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-2px;background:none;border-left:none;border-right:none;border-top:none}
+    .tab.active{color:var(--accent-ink);border-bottom-color:var(--orange)}
     .tab-panel{display:none}.tab-panel.active{display:block}
 
-    /* SCORE */
-    .score-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.7rem;font-weight:800;color:#fff}
-    .zone-name{text-align:center;font-size:1rem;font-weight:700;margin-bottom:.25rem}
-    .framework-ver{text-align:center;font-size:.68rem;color:#aaa;margin-bottom:1rem}
-    .stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin-bottom:1rem}
-    @media(max-width:500px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
-    .stat{background:var(--bg);border-radius:6px;padding:.65rem .5rem;text-align:center}
-    .stat-val{font-size:1.4rem;font-weight:800}
-    .stat-lbl{font-size:.65rem;color:#888;text-transform:uppercase;letter-spacing:.04em}
+    /* SCORE SUMMARY */
+    .score-head{display:flex;gap:1.1rem;align-items:center;margin-bottom:1.1rem}
+    .ring{--v:0;--c:var(--warn);width:92px;height:92px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--ring-track) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+    .ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
+    .ring span{position:relative;font-family:var(--display);font-weight:700;font-size:1.5rem;font-variant-numeric:tabular-nums}
+    .ring small{position:relative;font-size:.58rem;color:var(--muted);letter-spacing:.08em;margin-top:-1px}
+    .zone-name{font-family:var(--display);font-size:1.05rem;font-weight:700}
+    .framework-ver{font-size:.7rem;color:var(--faint);margin-top:.15rem}
+    .assessed{font-size:.75rem;color:var(--muted);margin-top:.35rem;line-height:1.45}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+    @media(max-width:400px){.tiles{grid-template-columns:repeat(2,1fr)}}
+    .tile{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:.6rem .65rem}
+    .tile .n{font-family:var(--display);font-weight:700;font-size:1.4rem;font-variant-numeric:tabular-nums;line-height:1}
+    .tile .l{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.3rem}
+    .tile .bar{height:3px;border-radius:3px;margin-top:.5rem;background:var(--border)}
+    .tile.t-crit .n{color:var(--critical)}.tile.t-crit .bar{background:var(--critical)}
+    .tile.t-fail .n{color:var(--fail)}.tile.t-fail .bar{background:var(--fail)}
+    .tile.t-warn .n{color:var(--warn)}.tile.t-warn .bar{background:var(--warn)}
+    .tile.t-pass .n{color:var(--pass)}.tile.t-pass .bar{background:var(--pass)}
+    .tile.t-na .n{color:var(--na)}.tile.t-na .bar{background:var(--na)}
+
+    /* account-scan mini stats */
+    .stat{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:.65rem .5rem;text-align:center}
+    .stat-val{font-family:var(--display);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+    .stat-lbl{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
     .c-pass{color:var(--pass)}.c-fail{color:var(--fail)}.c-warn{color:var(--warn)}.c-na{color:var(--na)}
 
     /* FILTERS */
-    .filter-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
-    .filter-group-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:#aaa;margin-right:.25rem;white-space:nowrap}
-    .filter-btn{padding:.25rem .7rem;border-radius:20px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:.75rem;font-weight:600;color:#666;transition:all .15s;white-space:nowrap}
-    .filter-btn.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+    .filter-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem;align-items:center}
+    .filter-group-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-right:.25rem;white-space:nowrap}
+    .filter-btn{padding:.3rem .75rem;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-size:.75rem;font-weight:600;color:var(--muted);transition:all .15s;white-space:nowrap}
+    .filter-btn:hover{border-color:var(--accent)}
+    .filter-btn.active{background:var(--neutral);color:#fff;border-color:var(--neutral)}
     .filter-btn.active.f-fail{background:var(--fail);border-color:var(--fail)}
     .filter-btn.active.f-pass{background:var(--pass);border-color:var(--pass)}
     .filter-btn.active.f-warn{background:var(--warn);border-color:var(--warn)}
-    .filter-btn.active.f-cis{background:#3b82f6;border-color:#3b82f6}
+    .filter-btn.active.f-cis{background:var(--low);border-color:var(--low)}
     .filter-divider{width:1px;height:20px;background:var(--border);margin:0 .25rem}
 
-    /* FINDINGS */
-    .finding{border-left:4px solid #ddd;margin-bottom:.6rem;background:#fff;border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden;transition:box-shadow .15s}
-    .finding:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+    /* FINDINGS — grouped by category */
+    .catgroup{margin-top:1.4rem}
+    .catgroup:first-child{margin-top:0}
+    .cathead{display:flex;align-items:center;gap:.6rem;margin:0 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+    .cathead h4{font-size:.82rem;letter-spacing:.01em}
+    .cathead .mini{margin-left:auto;font-size:.72rem;color:var(--muted);display:flex;gap:.6rem;font-variant-numeric:tabular-nums}
+    .cathead .mini i{font-style:normal}
+    .cathead .mini .mf{color:var(--fail)}.cathead .mini .mw{color:var(--warn)}.cathead .mini .mp{color:var(--pass)}
+    .finding{border-left:4px solid var(--border);margin-bottom:.6rem;background:var(--surface);border:1px solid var(--border);border-left-width:4px;border-radius:0 11px 11px 0;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .15s}
+    .finding:hover{box-shadow:var(--shadow-lg)}
     .finding-main:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
     .finding.PASS{border-left-color:var(--pass)}
     .finding.FAIL{border-left-color:var(--fail)}
     .finding.WARNING{border-left-color:var(--warn)}
     .finding.NA{border-left-color:var(--na)}
-    .finding.ERROR{border-left-color:#64748b}
-    .finding-main{padding:.8rem 1rem;cursor:pointer;display:flex;align-items:flex-start;gap:.75rem}
-    .finding-badges{display:flex;flex-direction:column;gap:.3rem;align-items:center;min-width:52px;flex-shrink:0}
-    .badge{font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:4px;text-transform:uppercase;color:#fff;text-align:center;width:100%}
-    .badge-CRITICAL{background:var(--critical)}.badge-HIGH{background:var(--fail)}
-    .badge-MEDIUM{background:var(--warn)}.badge-LOW{background:#3b82f6}
-    .badge-PASS{background:var(--pass)}.badge-FAIL{background:var(--fail)}
-    .badge-WARNING{background:var(--warn)}.badge-NA{background:var(--na)}.badge-ERROR{background:#64748b}
+    .finding.ERROR{border-left-color:var(--error)}
+    .finding-main{padding:.8rem 1rem;cursor:pointer;display:flex;align-items:flex-start;gap:.8rem}
+    .finding-badges{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;width:60px;flex-shrink:0}
+    .badge{font-size:.6rem;font-weight:700;padding:.18rem .3rem;border-radius:5px;text-transform:uppercase;letter-spacing:.03em;text-align:center}
+    .badge-status{background:transparent;border:1px solid currentColor}
+    .badge-status.PASS{color:var(--pass)}.badge-status.FAIL{color:var(--fail)}
+    .badge-status.WARNING{color:var(--warn)}.badge-status.NA{color:var(--na)}.badge-status.ERROR{color:var(--error)}
+    .badge-sev{color:#fff}
+    .badge-sev.CRITICAL{background:var(--critical)}.badge-sev.HIGH{background:var(--high)}
+    .badge-sev.MEDIUM{background:var(--med)}.badge-sev.LOW{background:var(--low)}
     .finding-body{flex:1;min-width:0}
-    .finding-title{font-size:.875rem;font-weight:700;margin-bottom:.2rem;line-height:1.3}
-    .finding-msg{font-size:.78rem;color:#555;margin-bottom:.3rem}
-    .finding-tags{display:flex;gap:.35rem;flex-wrap:wrap}
-    .tag{font-size:.65rem;color:#888;background:var(--bg);border:1px solid var(--border);padding:.1rem .4rem;border-radius:3px}
-    .tag.tag-cis{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
-    .finding-expand-icon{color:#aaa;font-size:.75rem;margin-left:auto;flex-shrink:0;padding-top:.1rem;transition:transform .2s}
+    .finding-title{font-size:.9rem;font-weight:650;line-height:1.3}
+    .finding-id{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin-left:.2rem;font-weight:500}
+    .finding-msg{font-size:.79rem;color:var(--muted);margin-top:.2rem}
+    .finding-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.5rem}
+    .ctrl{font-family:var(--mono);font-size:.67rem;padding:.12rem .4rem;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+    .ctrl.nist{border-color:color-mix(in srgb,var(--orange) 40%,var(--border));color:var(--accent-ink)}
+    .ctrl.cis{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+    .ctrl.ai{border-color:color-mix(in srgb,var(--orange) 45%,var(--border));color:var(--accent-ink)}
+    .finding-expand-icon{color:var(--faint);font-size:.75rem;margin-left:auto;flex-shrink:0;padding-top:.15rem;transition:transform .2s}
     .finding.expanded .finding-expand-icon{transform:rotate(180deg)}
 
-    /* EXPANDED CONTROLS */
-    .finding-detail{display:none;padding:0 1rem .9rem 1rem;border-top:1px solid var(--border)}
+    /* EXPANDED DETAIL */
+    .finding-detail{display:none;padding:0 1rem .9rem calc(60px + 1.8rem);border-top:1px solid var(--border)}
     .finding.expanded .finding-detail{display:block}
-    .detail-remediation{font-size:.78rem;color:var(--fail);background:#fff5f5;padding:.5rem .75rem;border-radius:6px;margin:.75rem 0;border-left:3px solid var(--fail)}
-    .controls-section-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#aaa;margin:.75rem 0 .5rem}
+    .detail-remediation{font-size:.79rem;color:var(--fail);background:var(--fail-bg);padding:.55rem .75rem;border-radius:8px;margin:.75rem 0;border-left:3px solid var(--fail)}
+    .detail-hint{font-size:.78rem;color:var(--muted);margin:.4rem 0 .6rem}
+    .detail-hint a{color:var(--accent-ink);font-weight:600;text-decoration:none}
+    .detail-hint a:hover{text-decoration:underline}
+    .controls-section-title{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin:.75rem 0 .5rem}
     .controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
     @media(max-width:600px){.controls-grid{grid-template-columns:1fr}}
-    .control-card{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.75rem}
-    .control-card.nist{border-left:3px solid #f38020}
-    .control-card.cis{border-left:3px solid #3b82f6}
-    .control-id{font-size:.7rem;font-weight:800;color:#888;margin-bottom:.2rem}
-    .control-card.nist .control-id{color:var(--orange)}
-    .control-card.cis .control-id{color:#3b82f6}
-    .control-title{font-size:.8rem;font-weight:700;margin-bottom:.2rem;line-height:1.3}
-    .control-family{font-size:.7rem;color:#888;margin-bottom:.4rem}
+    .control-card{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:.7rem;border-left:3px solid var(--border)}
+    .control-card.nist{border-left-color:var(--orange)}
+    .control-card.cis{border-left-color:var(--low)}
+    .control-card.ai{border-left-color:#8b5cf6}
+    .control-card.owasp{border-left-color:#0ea5e9}
+    .control-id{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.25rem}
+    .control-card.nist .control-id{color:var(--accent-ink)}
+    .control-card.cis .control-id{color:var(--low)}
+    .control-title{font-size:.8rem;font-weight:650;margin-bottom:.2rem;line-height:1.3}
+    .control-family{font-size:.7rem;color:var(--muted);margin-bottom:.4rem}
     .control-igs{display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:.4rem}
-    .ig{font-size:.6rem;font-weight:700;padding:.1rem .35rem;border-radius:3px;background:#dbeafe;color:#1e40af}
-    .control-link{font-size:.72rem;color:var(--orange);text-decoration:none}
+    .ig{font-size:.6rem;font-weight:700;padding:.1rem .35rem;border-radius:4px;background:#dbeafe;color:#1e40af}
+    .control-link{font-size:.72rem;color:var(--accent-ink);text-decoration:none;font-weight:600}
     .control-link:hover{text-decoration:underline}
 
     /* ALERT */
-    .alert{padding:.75rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.875rem}
-    .alert-success{background:#f0fdf4;border-left:4px solid var(--pass);color:#166534}
-    .alert-error{background:#fef2f2;border-left:4px solid var(--fail);color:#991b1b}
-    .alert-info{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af}
+    .alert{padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:.85rem}
+    .alert-success{background:var(--pass-bg);border-left:4px solid var(--pass);color:#166534}
+    .alert-error{background:var(--fail-bg);border-left:4px solid var(--fail);color:#991b1b}
+    .alert-info{background:#eff6ff;border-left:4px solid var(--low);color:#1e40af}
 
     /* SPINNER */
-    .spinner{display:none;margin:2rem auto;width:36px;height:36px;border:3px solid #eee;border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
+    .spinner{display:none;margin:2rem auto;width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
 
     /* DRIFT */
-    .drift-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;background:var(--bg);border-radius:6px;margin-bottom:.5rem;font-size:.85rem}
-    .drift-arrow{font-weight:800}
+    .drift-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;background:var(--surface-2);border-radius:8px;margin-bottom:.5rem;font-size:.85rem}
+    .drift-arrow{font-weight:700}
 
-    /* HISTORY TABLE */
+    /* TABLE */
     table{width:100%;border-collapse:collapse;font-size:.85rem}
-    th{text-align:left;padding:.5rem .75rem;background:var(--bg);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#888}
-    td{padding:.5rem .75rem;border-bottom:1px solid #f0f0f0}
-    tr:hover td{background:#fafafa}
-    .score-pill{display:inline-block;padding:.15rem .6rem;border-radius:12px;font-weight:700;font-size:.8rem;color:#fff}
+    th{text-align:left;padding:.5rem .75rem;background:var(--surface-2);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    td{padding:.5rem .75rem;border-bottom:1px solid var(--border)}
+    tr:hover td{background:var(--surface-2)}
+    .score-pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-weight:700;font-size:.8rem;color:#fff;font-variant-numeric:tabular-nums}
 
-    footer{text-align:center;padding:2rem;color:#aaa;font-size:.75rem;margin-top:3rem;border-top:1px solid var(--border)}
-    footer a{color:var(--orange);text-decoration:none}
+    footer{text-align:center;padding:2rem;color:var(--faint);font-size:.75rem;margin-top:3rem;border-top:1px solid var(--border)}
+    footer a{color:var(--accent-ink);text-decoration:none}
   </style>
 </head>
 <body>
@@ -170,12 +219,12 @@ export function generateDashboard() {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Zone credentials</div>
-        <p class="intro">Audit a single Cloudflare zone against 28 security checks. Your token is used in memory for this request only — never stored, logged, or sent anywhere but Cloudflare's API.</p>
+        <p class="intro">Audit a single Cloudflare zone against 38 security checks mapped to NIST 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10. Your token is used in memory for this request only — never stored, logged, or sent anywhere but Cloudflare's API.</p>
         <div id="scan-alert" class="alert" style="display:none"></div>
         <div id="oauth-connect" style="display:none;margin-bottom:1rem">
           <a class="btn btn-secondary" href="/auth/cf/start" style="display:inline-flex;align-items:center;gap:.4rem;text-decoration:none">⚡ Connect Cloudflare</a>
           <p class="hint">Grant read-only access through Cloudflare — no token to copy or paste. You choose the account on Cloudflare's screen, and can revoke access anytime from your dashboard.</p>
-          <div style="display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .2rem;color:#bbb;font-size:.68rem;letter-spacing:.06em"><span style="flex:1;height:1px;background:var(--border)"></span>OR PASTE A TOKEN<span style="flex:1;height:1px;background:var(--border)"></span></div>
+          <div style="display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .2rem;color:var(--faint);font-size:.68rem;letter-spacing:.06em"><span style="flex:1;height:1px;background:var(--border)"></span>OR PASTE A TOKEN<span style="flex:1;height:1px;background:var(--border)"></span></div>
         </div>
         <div class="form-group">
           <label for="zone-id">Zone ID</label>
@@ -184,10 +233,10 @@ export function generateDashboard() {
         <div class="form-group">
           <label for="api-token">API Token</label>
           <input type="password" id="api-token" placeholder="Read-only Cloudflare API token" autocomplete="off"/>
-          <p class="hint">Read-only token. Zone checks need: Zone, Zone Settings (SSL/TLS), DNS, Firewall Services (WAF), Bot Management, Page Shield, Logs. Adding an Account ID also needs: Access, Workers Scripts, Account Logs.</p>
+          <p class="hint">Read-only token. Zone checks need: Zone, Zone Settings (SSL/TLS), DNS, Firewall Services (WAF), Bot Management, Page Shield, Logs. Adding an Account ID also needs: Access, Workers Scripts, Account Logs, AI Gateway.</p>
         </div>
         <div class="form-group">
-          <label for="account-id">Account ID <span style="font-weight:400;color:#6b7280">(optional — enables Zero Trust, Workers, Logpush)</span></label>
+          <label for="account-id">Account ID <span style="font-weight:400;color:var(--muted)">(optional — enables Zero Trust, Workers, Logpush, AI Gateway)</span></label>
           <input type="text" id="account-id" class="id-input" placeholder="32-character account ID" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="btn-row">
@@ -201,24 +250,28 @@ export function generateDashboard() {
         <div class="empty-state">
           <div class="es-icon">🛡️</div>
           <div class="es-title">Your results will appear here</div>
-          <div class="es-sub">Connect or paste a read-only token, enter a Zone ID, and run the audit to see a severity-weighted score and per-check findings with NIST / CIS mappings. Nothing is stored.</div>
+          <div class="es-sub">Connect or paste a read-only token, enter a Zone ID, and run the audit to see a severity-weighted score and per-check findings with framework mappings. Nothing is stored.</div>
         </div>
       </div>
       <div class="card" id="score-card" style="display:none">
         <div class="card-title">Security score</div>
-        <div class="score-ring" id="score-ring">—</div>
-        <div class="zone-name" id="zone-name"></div>
-        <div class="framework-ver" id="framework-ver"></div>
-        <div id="score-meta" style="text-align:center;font-size:.72rem;color:#888;margin-bottom:.75rem"></div>
-        <div class="stat-grid" id="stat-grid"></div>
-        <button class="btn btn-outline" id="btn-download" style="width:100%;margin-top:.25rem">Download JSON report</button>
+        <div class="score-head">
+          <div class="ring" id="score-ring"><span id="score-ring-num">—</span><small>SCORE</small></div>
+          <div>
+            <div class="zone-name" id="zone-name"></div>
+            <div class="framework-ver" id="framework-ver"></div>
+            <div class="assessed" id="score-meta"></div>
+          </div>
+        </div>
+        <div class="tiles" id="stat-grid"></div>
+        <button class="btn btn-outline" id="btn-download" style="width:100%;margin-top:1rem">Download JSON report</button>
       </div>
     </div>
 
     <!-- Findings -->
     <div class="card" id="findings-card" style="display:none;margin-top:1.5rem">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
-        <div class="card-title" style="margin-bottom:0">Findings <span id="findings-count" style="font-weight:400;color:#aaa"></span></div>
+        <div class="card-title" style="margin-bottom:0">Findings <span id="findings-count" style="font-weight:400;color:var(--faint)"></span></div>
       </div>
       <div class="filter-row" id="status-filters">
         <span class="filter-group-label">Status</span>
@@ -243,13 +296,13 @@ export function generateDashboard() {
   <div class="tab-panel" id="tab-account">
     <div class="card">
       <div class="card-title">Account-wide scan</div>
-      <p style="font-size:.875rem;color:#666;margin-bottom:1.25rem">Scans all zones in your account and returns a ranked risk summary — worst zones first.</p>
-      <p id="account-mode-note" style="font-size:.78rem;color:#6b7280;margin-bottom:1rem"></p>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1.25rem">Scans all zones in your account and returns a ranked risk summary — worst zones first.</p>
+      <p id="account-mode-note" style="font-size:.78rem;color:var(--muted);margin-bottom:1rem"></p>
       <div id="account-alert" class="alert" style="display:none"></div>
       <div id="oauth-connect-account" style="display:none;margin-bottom:1rem">
         <a class="btn btn-secondary" href="/auth/cf/start" style="display:inline-flex;align-items:center;gap:.4rem;text-decoration:none">⚡ Connect Cloudflare</a>
         <p class="hint">Grant read-only access through Cloudflare — no token to copy or paste. You pick the account on Cloudflare's screen and can revoke anytime.</p>
-        <div style="display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .2rem;color:#9ca3af;font-size:.68rem;letter-spacing:.06em"><span style="flex:1;height:1px;background:var(--border)"></span>OR PASTE A TOKEN<span style="flex:1;height:1px;background:var(--border)"></span></div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .2rem;color:var(--faint);font-size:.68rem;letter-spacing:.06em"><span style="flex:1;height:1px;background:var(--border)"></span>OR PASTE A TOKEN<span style="flex:1;height:1px;background:var(--border)"></span></div>
       </div>
       <div class="form-group">
         <label for="acc-account-id">Account ID</label>
@@ -272,12 +325,12 @@ export function generateDashboard() {
   <div class="tab-panel" id="tab-history">
     <div class="card">
       <div class="card-title">Audit history</div>
-      <p style="font-size:.875rem;color:#666;margin-bottom:1rem">Score trend and persistent failures for a zone. Requires D1 persistent storage enabled on the worker.</p>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem">Score trend and persistent failures for a zone. Requires D1 persistent storage enabled on the worker.</p>
       <div class="form-group" style="display:flex;gap:.75rem;align-items:flex-end">
         <div style="flex:1"><label for="hist-zone-id">Zone ID</label><input type="text" id="hist-zone-id" class="id-input" placeholder="32-character zone ID" autocomplete="off" spellcheck="false"/></div>
         <button class="btn btn-primary" id="btn-history" style="margin-bottom:0">Load</button>
       </div>
-      <div id="history-content" style="margin-top:1rem"><p style="color:#aaa;font-size:.875rem">Enter a Zone ID and click Load.</p></div>
+      <div id="history-content" style="margin-top:1rem"><p style="color:var(--faint);font-size:.875rem">Enter a Zone ID and click Load.</p></div>
     </div>
   </div>
 
@@ -285,12 +338,12 @@ export function generateDashboard() {
   <div class="tab-panel" id="tab-drift">
     <div class="card">
       <div class="card-title">Drift detection</div>
-      <p style="font-size:.875rem;color:#666;margin-bottom:1rem">Compare the two most recent audits for a zone. Highlights every check that changed status. Requires D1 storage enabled.</p>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem">Compare the two most recent audits for a zone. Highlights every check that changed status. Requires D1 storage enabled.</p>
       <div class="form-group" style="display:flex;gap:.75rem;align-items:flex-end">
         <div style="flex:1"><label for="drift-zone-id">Zone ID</label><input type="text" id="drift-zone-id" class="id-input" placeholder="32-character zone ID" autocomplete="off" spellcheck="false"/></div>
         <button class="btn btn-primary" id="btn-drift" style="margin-bottom:0">Check Drift</button>
       </div>
-      <div id="drift-content" style="margin-top:1rem"><p style="color:#aaa;font-size:.875rem">Enter a Zone ID and click Check Drift.</p></div>
+      <div id="drift-content" style="margin-top:1rem"><p style="color:var(--faint);font-size:.875rem">Enter a Zone ID and click Check Drift.</p></div>
     </div>
   </div>
 </div>
@@ -453,23 +506,28 @@ $('btn-audit').addEventListener('click', async () => {
 function renderReport(data) {
   const s = data.summary;
   const ring = $('score-ring');
-  ring.textContent = s.score + '%';
-  ring.style.background = scoreColor(s.score);
+  $('score-ring-num').textContent = s.score + '%';
+  ring.style.setProperty('--v', s.score);
+  ring.style.setProperty('--c', scoreColor(s.score));
   $('zone-name').textContent = data.zone_name ?? data.zone_id;
   const fv = data.framework_versions;
   $('framework-ver').textContent = fv ? (fv.nist_800_53 + ' · ' + fv.cis_controls) : '';
   const meta = [];
-  if (s.scoring === 'severity_weighted') meta.push('Severity-weighted score (CRITICAL=10, HIGH=5, MEDIUM=3, LOW=1; WARNING=½)');
-  if (s.open_critical) meta.push(s.open_critical + ' open CRITICAL');
-  if (s.open_high) meta.push(s.open_high + ' open HIGH');
-  $('score-meta').textContent = meta.join(' · ');
+  if (s.scoring === 'severity_weighted') meta.push('Severity-weighted (CRITICAL=10, HIGH=5, MEDIUM=3, LOW=1; WARNING counts half)');
+  const open = [];
+  if (s.open_critical) open.push(s.open_critical + ' open CRITICAL');
+  if (s.open_high) open.push(s.open_high + ' open HIGH');
+  if (open.length) meta.push(open.join(' · '));
+  $('score-meta').textContent = meta.join(' — ');
+  const na = s.na ?? Math.max(0, (s.total_checks ?? 0) - (s.passed ?? 0) - (s.failed ?? 0) - (s.warnings ?? 0) - (s.errors ?? 0));
   $('stat-grid').innerHTML = [
-    ['Total', s.total_checks, ''],
-    ['Pass',  s.passed,       'c-pass'],
-    ['Fail',  s.failed,       'c-fail'],
-    ['Warn',  s.warnings,     'c-warn'],
-    ['Error', s.errors ?? 0,  'c-na'],
-  ].map(([l,v,c]) => \`<div class="stat"><div class="stat-val \${c}">\${v}</div><div class="stat-lbl">\${l}</div></div>\`).join('');
+    ['Critical', s.open_critical ?? 0, 't-crit'],
+    ['Fail',     s.failed,            't-fail'],
+    ['Warning',  s.warnings,          't-warn'],
+    ['Pass',     s.passed,            't-pass'],
+    ['N/A',      na,                  't-na'],
+    ['Checks',   s.total_checks,      ''],
+  ].map(([l,v,c]) => \`<div class="tile \${c}"><div class="n">\${v}</div><div class="l">\${l}</div><div class="bar"></div></div>\`).join('');
 
   buildCategoryFilters(data.findings);
   applyFilters();
@@ -519,68 +577,118 @@ function applyFilters() {
   if (_activeFilters.status !== 'ALL') findings = findings.filter(f => f.status === _activeFilters.status);
   if (_activeFilters.category !== 'ALL') findings = findings.filter(f => f.category === _activeFilters.category);
   if (_activeFilters.cis) findings = findings.filter(f => f.cis_controls?.length > 0);
-  // Sort: FAIL → WARNING → ERROR → PASS → NA
-  const order = {FAIL:0,WARNING:1,ERROR:2,PASS:3,NA:4};
-  findings = [...findings].sort((a,b) => (order[a.status]??9) - (order[b.status]??9));
   $('findings-count').textContent = '(' + findings.length + ')';
   renderFindings(findings);
 }
 
+// Order used both to sort findings within a category and to rank categories.
+const STATUS_ORDER = {FAIL:0,WARNING:1,ERROR:2,PASS:3,NA:4};
+
+function controlChips(f) {
+  const chip = (cls, label) => \`<span class="ctrl \${cls}">\${esc(label)}</span>\`;
+  return [
+    ...(f.nist_controls ?? []).map(n => chip('nist', 'NIST ' + n)),
+    ...(f.cis_controls ?? []).map(c => chip('cis', 'CIS ' + c)),
+    ...(f.nist_ai_rmf ?? []).map(a => chip('ai', 'AI RMF ' + a)),
+    ...(f.owasp_llm ?? []).map(o => chip('ai', 'OWASP ' + o)),
+  ].join('');
+}
+
+function controlCards(f) {
+  const rc = f.resolved_controls;
+  const nistCards = (rc?.nist ?? []).map(c => \`
+    <div class="control-card nist">
+      <div class="control-id">NIST \${esc(c.id)}</div>
+      <div class="control-title">\${esc(c.title ?? c.id)}</div>
+      \${c.family ? \`<div class="control-family">\${esc(c.family)} · NIST SP 800-53 Rev 5</div>\` : ''}
+      \${safeUrl(c.url) ? \`<a class="control-link" href="\${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Reference →</a>\` : ''}
+    </div>\`).join('');
+  const cisCards = (rc?.cis ?? []).map(c => \`
+    <div class="control-card cis">
+      <div class="control-id">CIS \${esc(c.id)}</div>
+      <div class="control-title">\${esc(c.title ?? c.id)}</div>
+      \${c.group ? \`<div class="control-family">\${esc(c.group)} · CIS Controls v8</div>\` : ''}
+      \${c.implementation_groups?.length ? \`<div class="control-igs">\${c.implementation_groups.map(g=>\`<span class="ig">\${esc(g)}</span>\`).join('')}</div>\` : ''}
+    </div>\`).join('');
+  const aiCards = (rc?.nist_ai_rmf ?? []).map(c => \`
+    <div class="control-card ai">
+      <div class="control-id">AI RMF \${esc(c.id)}</div>
+      <div class="control-title">\${esc(c.title ?? c.id)}</div>
+      <div class="control-family">NIST AI RMF 1.0</div>
+      \${safeUrl(c.url) ? \`<a class="control-link" href="\${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Reference →</a>\` : ''}
+    </div>\`).join('');
+  const owaspCards = (rc?.owasp_llm ?? []).map(c => \`
+    <div class="control-card owasp">
+      <div class="control-id">OWASP \${esc(c.id)}</div>
+      <div class="control-title">\${esc(c.title ?? c.id)}</div>
+      <div class="control-family">OWASP Top 10 for LLM 2025</div>
+      \${safeUrl(c.url) ? \`<a class="control-link" href="\${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Reference →</a>\` : ''}
+    </div>\`).join('');
+  return nistCards + cisCards + aiCards + owaspCards;
+}
+
+function renderFindingCard(f) {
+  const cards = controlCards(f);
+  const hasDetail = f.remediation || f.dashboard_hint || cards;
+  const statusLabel = f.status === 'WARNING' ? 'WARN' : f.status;
+  const sevBadge = (f.status === 'FAIL' || f.status === 'WARNING')
+    ? \`<span class="badge badge-sev \${esc(f.severity)}">\${esc(String(f.severity).slice(0,4))}</span>\` : '';
+  return \`
+    <div class="finding \${esc(f.status)}">
+      <div class="finding-main"\${hasDetail ? ' role="button" tabindex="0" aria-expanded="false"' : ''}>
+        <div class="finding-badges">
+          <span class="badge badge-status \${esc(f.status)}">\${esc(statusLabel)}</span>
+          \${sevBadge}
+        </div>
+        <div class="finding-body">
+          <div class="finding-title">\${esc(f.name)} <span class="finding-id">\${esc(f.id)}</span></div>
+          \${f.message ? \`<div class="finding-msg">\${esc(f.message)}</div>\` : ''}
+          \${f.status === 'ERROR' ? '<div class="finding-msg" style="color:var(--error)">Could not evaluate this check — your token may be missing the read scope it needs, or the Cloudflare API was unreachable.</div>' : ''}
+          <div class="finding-tags">\${controlChips(f)}</div>
+        </div>
+        \${hasDetail ? '<span class="finding-expand-icon" aria-hidden="true">▼</span>' : ''}
+      </div>
+      \${hasDetail ? \`
+      <div class="finding-detail">
+        \${f.remediation ? \`<div class="detail-remediation">⚠ \${esc(f.remediation)}</div>\` : ''}
+        \${f.dashboard_hint ? \`<div class="detail-hint">↗ Fix in \${esc(f.dashboard_hint)}</div>\` : ''}
+        \${cards ? \`
+          <div class="controls-section-title">Framework controls</div>
+          <div class="controls-grid">\${cards}</div>
+        \` : ''}
+      </div>\` : ''}
+    </div>\`;
+}
+
 function renderFindings(findings) {
   if (!findings.length) {
-    $('findings-list').innerHTML = '<p style="color:#6b7280;padding:.5rem 0">No findings match the current filters.</p>';
+    $('findings-list').innerHTML = '<p style="color:var(--muted);padding:.5rem 0">No findings match the current filters.</p>';
     return;
   }
-  $('findings-list').innerHTML = findings.map(f => {
-    const nist = f.nist_controls ?? [];
-    const cis  = f.cis_controls  ?? [];
-    const rc   = f.resolved_controls;
-    const nistCards = (rc?.nist ?? []).map(c => \`
-      <div class="control-card nist">
-        <div class="control-id">NIST \${esc(c.id)}</div>
-        <div class="control-title">\${esc(c.title ?? c.id)}</div>
-        \${c.family ? \`<div class="control-family">\${esc(c.family)} · NIST SP 800-53 Rev 5</div>\` : ''}
-        \${safeUrl(c.url) ? \`<a class="control-link" href="\${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Reference →</a>\` : ''}
-      </div>
-    \`).join('');
-    const cisCards = (rc?.cis ?? []).map(c => \`
-      <div class="control-card cis">
-        <div class="control-id">CIS \${esc(c.id)}</div>
-        <div class="control-title">\${esc(c.title ?? c.id)}</div>
-        \${c.group ? \`<div class="control-family">\${esc(c.group)} · CIS Controls v8</div>\` : ''}
-        \${c.implementation_groups?.length ? \`<div class="control-igs">\${c.implementation_groups.map(g=>\`<span class="ig">\${esc(g)}</span>\`).join('')}</div>\` : ''}
-      </div>
-    \`).join('');
-    const hasDetail = f.remediation || f.dashboard_hint || nistCards || cisCards;
+  // Group by category; rank categories by their worst (lowest-order) finding.
+  const groups = new Map();
+  for (const f of findings) {
+    const cat = f.category || 'Other';
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(f);
+  }
+  const worst = arr => Math.min(...arr.map(f => STATUS_ORDER[f.status] ?? 9));
+  const ordered = [...groups.entries()].sort((a, b) => worst(a[1]) - worst(b[1]) || a[0].localeCompare(b[0]));
+  $('findings-list').innerHTML = ordered.map(([cat, items]) => {
+    const sorted = [...items].sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9));
+    const nf = sorted.filter(f => f.status === 'FAIL').length;
+    const nw = sorted.filter(f => f.status === 'WARNING').length;
+    const np = sorted.filter(f => f.status === 'PASS').length;
+    const mini = [
+      nf ? \`<i class="mf">\${nf} fail</i>\` : '',
+      nw ? \`<i class="mw">\${nw} warn</i>\` : '',
+      np ? \`<i class="mp">\${np} pass</i>\` : '',
+    ].join('');
     return \`
-      <div class="finding \${esc(f.status)}">
-        <div class="finding-main"\${hasDetail ? ' role="button" tabindex="0" aria-expanded="false"' : ''}>
-          <div class="finding-badges">
-            <span class="badge badge-\${esc(f.severity)}">\${esc(f.severity)}</span>
-            <span class="badge badge-\${esc(f.status)}">\${esc(f.status)}</span>
-          </div>
-          <div class="finding-body">
-            <div class="finding-title">\${esc(f.id)}: \${esc(f.name)}</div>
-            \${f.message ? \`<div class="finding-msg">\${esc(f.message)}</div>\` : ''}
-            \${f.status === 'ERROR' ? '<div class="finding-msg" style="color:#64748b">Could not evaluate this check — your token may be missing the read scope it needs, or the Cloudflare API was unreachable.</div>' : ''}
-            <div class="finding-tags">
-              \${nist.map(n=>\`<span class="tag">NIST \${esc(n)}</span>\`).join('')}
-              \${cis.map(c=>\`<span class="tag tag-cis">CIS \${esc(c)}</span>\`).join('')}
-            </div>
-          </div>
-          \${hasDetail ? '<span class="finding-expand-icon" aria-hidden="true">▼</span>' : ''}
-        </div>
-        \${hasDetail ? \`
-        <div class="finding-detail">
-          \${f.remediation ? \`<div class="detail-remediation">⚠ \${esc(f.remediation)}</div>\` : ''}
-          \${f.dashboard_hint ? \`<div style="font-size:.78rem;color:#555;margin:.4rem 0 .6rem">↗ \${esc(f.dashboard_hint)}</div>\` : ''}
-          \${(nistCards || cisCards) ? \`
-            <div class="controls-section-title">Framework controls</div>
-            <div class="controls-grid">\${nistCards}\${cisCards}</div>
-          \` : ''}
-        </div>\` : ''}
-      </div>
-    \`;
+      <div class="catgroup">
+        <div class="cathead"><h4>\${esc(cat)}</h4><div class="mini">\${mini}</div></div>
+        \${sorted.map(renderFindingCard).join('')}
+      </div>\`;
   }).join('');
 }
 
@@ -673,7 +781,7 @@ $('btn-history').addEventListener('click', async () => {
     const res = await fetch('/api/history/' + zoneId);
     const data = await res.json();
     if (data.error) { $('history-content').innerHTML = '<p style="color:var(--fail)">' + esc(data.error) + '</p>'; return; }
-    if (!data.history?.length) { $('history-content').innerHTML = '<p style="color:#aaa">No audit history found. Run a zone audit first — history requires D1 storage enabled.</p>'; return; }
+    if (!data.history?.length) { $('history-content').innerHTML = '<p style="color:var(--faint)">No audit history found. Run a zone audit first — history requires D1 storage enabled.</p>'; return; }
     $('history-content').innerHTML = \`
       <table>
         <thead><tr><th>Date</th><th>Score</th><th>Pass</th><th>Fail</th><th>Warn</th><th>Type</th></tr></thead>
@@ -682,7 +790,7 @@ $('btn-history').addEventListener('click', async () => {
             <td>\${new Date(h.created_at).toLocaleString()}</td>
             <td><span class="score-pill" style="background:\${scoreColor(h.score)}">\${h.score}%</span></td>
             <td class="c-pass">\${h.passed}</td><td class="c-fail">\${h.failed}</td><td class="c-warn">\${h.warnings}</td>
-            <td style="color:#6b7280">\${esc(h.scan_type)}</td>
+            <td style="color:var(--muted)">\${esc(h.scan_type)}</td>
           </tr>
         \`).join('')}</tbody>
       </table>
@@ -703,19 +811,19 @@ $('btn-drift').addEventListener('click', async () => {
       $('drift-content').innerHTML = \`<div class="alert alert-success">✓ No drift — configuration is unchanged between the two most recent audits. \${esc(data.message ?? '')}</div>\`;
       return;
     }
-    const statusColor = {PASS:'var(--pass)',FAIL:'var(--fail)',WARNING:'var(--warn)',NA:'var(--na)',ERROR:'#64748b'};
+    const statusColor = {PASS:'var(--pass)',FAIL:'var(--fail)',WARNING:'var(--warn)',NA:'var(--na)',ERROR:'var(--error)'};
     const dangerous = data.changes.filter(c => c.to === 'FAIL');
     $('drift-content').innerHTML = \`
       \${dangerous.length ? \`<div class="alert alert-error">⚠ \${dangerous.length} check(s) regressed to FAIL since last audit.</div>\` : ''}
       <div class="alert alert-info">\${data.changes.length} change(s) detected between the two most recent audits.</div>
       \${data.changes.map(c => \`
-        <div class="drift-row" style="border-left:3px solid \${statusColor[c.to] ?? '#ddd'}">
+        <div class="drift-row" style="border-left:3px solid \${statusColor[c.to] ?? 'var(--border)'}">
           <strong style="font-size:.8rem;min-width:110px">\${esc(c.check_id)}</strong>
-          <span style="flex:1;font-size:.82rem;color:#555">\${esc(c.check_name)}</span>
+          <span style="flex:1;font-size:.82rem;color:var(--muted)">\${esc(c.check_name)}</span>
           <span class="drift-arrow">
-            <span style="color:\${statusColor[c.from] ?? '#64748b'}">\${esc(c.from)}</span>
+            <span style="color:\${statusColor[c.from] ?? 'var(--error)'}">\${esc(c.from)}</span>
             →
-            <span style="color:\${statusColor[c.to] ?? '#64748b'};font-weight:700">\${esc(c.to)}</span>
+            <span style="color:\${statusColor[c.to] ?? 'var(--error)'};font-weight:700">\${esc(c.to)}</span>
           </span>
         </div>
       \`).join('')}

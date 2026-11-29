@@ -115,6 +115,33 @@
   dashboard_path: dns/settings
   remediation: Enable DNSSEC in DNS settings and add the DS record to your registrar.
 
+- id: CF-DNS-002
+  name: CAA records restrict certificate issuance
+  category: DNS
+  service: dns-records
+  severity: MEDIUM
+  nist_controls: [SC-17, SC-12]
+  dashboard_path: dns/records
+  remediation: Publish CAA records in DNS so only your chosen certificate authorities can issue certificates for the domain.
+
+- id: CF-DNS-003
+  name: SPF record is published
+  category: DNS
+  service: dns-records
+  severity: LOW
+  nist_controls: [SI-8]
+  dashboard_path: dns/records
+  remediation: Publish an SPF (v=spf1) TXT record at the zone apex listing authorized mail senders, to prevent sender spoofing.
+
+- id: CF-DNS-004
+  name: DMARC policy is enforcing
+  category: DNS
+  service: dns-records
+  severity: MEDIUM
+  nist_controls: [SI-8, SC-7]
+  dashboard_path: dns/records
+  remediation: Publish a DMARC record at _dmarc with an enforcing policy (p=quarantine or p=reject), not monitor-only (p=none).
+
 # ── Bot Protection ────────────────────────────────────────────────────────────
 - id: CF-BOT-001
   name: Bot Fight Mode or Bot Management is enabled
@@ -349,3 +376,17 @@
   nist_ai_rmf: [MANAGE-4.1]
   dashboard_path: ai/ai-gateway
   remediation: Keep log collection enabled so inferences are recorded for monitoring, abuse detection, and incident response.
+
+# ── Post-Quantum ──────────────────────────────────────────────────────────────
+# Cloudflare negotiates hybrid post-quantum key agreement (X25519MLKEM768)
+# automatically on the client->edge leg (nothing to configure). This covers the
+# configurable edge->origin leg: whether PQ key agreement is used to the origin.
+- id: CF-PQC-001
+  name: Origin Post-Quantum Encryption is enabled
+  category: Post-Quantum
+  service: post-quantum
+  severity: LOW
+  nist_controls: [SC-8, SC-13]
+  cis_controls: ["3.10"]
+  dashboard_path: ssl-tls/edge-certificates
+  remediation: Set Origin Post-Quantum Encryption to "preferred" or "supported" (SSL/TLS settings) so Cloudflare uses post-quantum key agreement to your origin, mitigating harvest-now-decrypt-later.

@@ -52,6 +52,27 @@ describe('evaluateAIGateway', () => {
     assert.equal(off.status, 'FAIL');
   });
 
+  it('AI-GW-002 FAILs when the guardrails field is absent (Cloudflare omits it when off)', async () => {
+    // Real API shape: a gateway with no guardrails has no `guardrails` key at all.
+    const f = await evaluateAIGateway(check('AI-GW-002'),
+      api([{ name: 'g1', authentication: true, collect_logs: true, rate_limiting_limit: 0 }]), 'acc');
+    assert.equal(f.status, 'FAIL');
+  });
+
+  it('matches a real default AI Gateway object (auth+logs PASS, guardrails+rate-limit FAIL)', async () => {
+    // Captured verbatim from the Cloudflare API for a default gateway.
+    const real = {
+      id: 'flareguard-test', rate_limiting_interval: 0, rate_limiting_limit: 0,
+      rate_limiting_technique: null, cache_ttl: 0, authentication: true,
+      collect_logs: true, cache_invalidate_on_update: false, logpush: false, is_default: false,
+    };
+    const results = {};
+    for (const id of ['AI-GW-001', 'AI-GW-002', 'AI-GW-003', 'AI-GW-004']) {
+      results[id] = (await evaluateAIGateway(check(id), api([real]), 'acc')).status;
+    }
+    assert.deepEqual(results, { 'AI-GW-001': 'PASS', 'AI-GW-002': 'FAIL', 'AI-GW-003': 'FAIL', 'AI-GW-004': 'PASS' });
+  });
+
   it('AI-GW-003 treats rate_limiting_limit 0 as unlimited (FAIL)', async () => {
     const f = await evaluateAIGateway(check('AI-GW-003'), api([{ name: 'g1', rate_limiting_limit: 0 }]), 'acc');
     assert.equal(f.status, 'FAIL');

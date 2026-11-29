@@ -390,3 +390,24 @@
   cis_controls: ["3.10"]
   dashboard_path: ssl-tls/edge-certificates
   remediation: Set Origin Post-Quantum Encryption to "preferred" or "supported" (SSL/TLS settings) so Cloudflare uses post-quantum key agreement to your origin, mitigating harvest-now-decrypt-later.
+
+# ── Network Policy ────────────────────────────────────────────────────────────
+# The control slice a network policy plane enforces or evidences, from the OSCAL
+# SP 800-53 Rev 5 moderate baseline (AC-4, CA-9). Account-scoped.
+- id: CF-GW-001
+  name: Zero Trust Gateway enforces information-flow policies
+  category: Network Policy
+  service: network-policy
+  severity: MEDIUM
+  nist_controls: [AC-4, SC-7]
+  dashboard_path: zero-trust/gateway/policies
+  remediation: Create enabled Zero Trust Gateway rules with enforcing actions (block, isolate, egress, L4) so outbound/inbound traffic flow is controlled, not only logged.
+
+- id: CF-TUN-001
+  name: No stale Cloudflare Tunnels
+  category: Network Policy
+  service: network-policy
+  severity: LOW
+  nist_controls: [CA-9, AC-3]
+  dashboard_path: zero-trust/networks/tunnels
+  remediation: Remove Cloudflare Tunnels that are inactive or down so every internal system connection to the edge is accounted for and authorized.

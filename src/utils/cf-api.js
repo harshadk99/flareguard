@@ -22,6 +22,8 @@ const PATH_PERMISSION_HINTS = [
   [/\/accounts\/[^/]+\/access\//, 'Access: Apps and Policies Read'],
   [/\/accounts\/[^/]+\/workers\//, 'Workers Scripts Read'],
   [/\/accounts\/[^/]+\/ai-gateway/, 'AI Gateway Read'],
+  [/\/accounts\/[^/]+\/gateway\//, 'Zero Trust: Gateway Read'],
+  [/\/accounts\/[^/]+\/cfd_tunnel/, 'Cloudflare Tunnel Read'],
   [/\/zones\?/, 'Zone Read'],
   [/\/zones\/[^/]+$/, 'Zone Read'],
 ];
@@ -235,5 +237,17 @@ export class CloudflareAPI {
   /** AI Gateways for the account, with per-gateway settings (auth, logs, rate limit, guardrails). */
   listAIGateways(accountId) {
     return this.#get(`/accounts/${accountId}/ai-gateway/gateways?per_page=50`);
+  }
+
+  // ── Network policy plane ────────────────────────────────────────────────────
+
+  /** Zero Trust Gateway rules (egress / HTTP / DNS / L4 policies). */
+  listGatewayRules(accountId) {
+    return this.#get(`/accounts/${accountId}/gateway/rules`);
+  }
+
+  /** Cloudflare Tunnels (cloudflared) — internal system connections to the edge. */
+  listTunnels(accountId) {
+    return this.#get(`/accounts/${accountId}/cfd_tunnel?per_page=100`);
   }
 }

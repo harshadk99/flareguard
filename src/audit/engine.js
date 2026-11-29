@@ -15,6 +15,8 @@ import { evaluatePageShield } from './evaluators/page-shield.js';
 import { evaluateLogpush } from './evaluators/logpush.js';
 import { evaluateOriginPull } from './evaluators/origin-pull.js';
 import { evaluateAIGateway } from './evaluators/ai-gateway.js';
+import { evaluateDnsRecords } from './evaluators/dns-records.js';
+import { evaluatePostQuantum } from './evaluators/post-quantum.js';
 
 // Baseline is bundled at deploy time — loaded once per isolate lifetime.
 // Override with env.BASELINE_YAML (tests / local experiments) — never cached into _baseline.
@@ -143,6 +145,8 @@ async function dispatch(check, api, zoneId, accountId, zone) {
       case 'logpush':      finding = await evaluateLogpush(check, api, zoneId, accountId); break;
       case 'origin-pull':  finding = await evaluateOriginPull(check, api, zoneId); break;
       case 'ai-gateway':   finding = await evaluateAIGateway(check, api, accountId); break;
+      case 'dns-records':  finding = await evaluateDnsRecords(check, api, zoneId, zone); break;
+      case 'post-quantum': finding = await evaluatePostQuantum(check, api, zoneId); break;
       default:
         finding = naFinding(check, `Service "${check.service}" not implemented.`);
     }

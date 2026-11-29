@@ -42,7 +42,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 
 ---
 
-## Security Baseline — 32 Checks Across 13 Categories
+## Security Baseline — 36 Checks Across 14 Categories
 
 | Category | Checks | Severity Range | Framework Coverage |
 |----------|--------|----------------|--------------------|
@@ -50,7 +50,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 | Security | 3 | MEDIUM → LOW | NIST SI-3, SI-4, SC-7, SI-19 |
 | Transport Security | 4 | HIGH → MEDIUM | NIST SC-8(1), CIS 3.10 |
 | WAF | 2 | CRITICAL → HIGH | NIST SI-3, SC-7 |
-| DNS | 1 | HIGH | NIST SC-20 |
+| DNS | 4 | HIGH → LOW | NIST SC-20, SC-17, SI-8 |
 | Bot Protection | 1 | HIGH | NIST SC-5 |
 | Rate Limiting | 1 | MEDIUM | NIST SC-5 |
 | Zero Trust | 2 | HIGH | NIST IA-2, AC-3 |
@@ -59,6 +59,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 | Protocol Hygiene | 3 | LOW | NIST CM-6, CIS 12.6 |
 | Content Security | 1 | LOW | NIST SI-8, CIS 9.3 |
 | AI Gateway | 4 | HIGH → LOW | NIST AI RMF, OWASP LLM, NIST AC-3, SC-5 |
+| Post-Quantum | 1 | LOW | NIST SC-8, SC-13, CIS 3.10 |
 
 Selected checks:
 
@@ -95,7 +96,7 @@ POST /api/audit/zone
          │
          ├── Audit Engine
          │       │
-         │       ├── baseline.yaml  ← 32 checks, declarative YAML
+         │       ├── baseline.yaml  ← 36 checks, declarative YAML
          │       ├── Dispatcher     ← routes check.service → evaluator
          │       │
          │       ├── zone-setting   (SSL, TLS, HSTS, HTTP/2+3, mTLS, IPv6...)
@@ -128,7 +129,7 @@ POST /api/audit/zone
 
 ```
 flareguard/
-├── baseline.yaml                   # 32 security checks — the only file you edit to add checks
+├── baseline.yaml                   # 36 security checks — the only file you edit to add checks
 ├── mappings/
 │   ├── index.yaml                  # declares active framework version per framework
 │   ├── nist-800-53-r5.yaml         # NIST SP 800-53 Rev 5 — source of truth for 24 controls
@@ -441,7 +442,7 @@ For checks that require custom API calls, add an evaluator in `src/audit/evaluat
 
 Cloudflare serves over 20% of the internet. The organizations running on it — from startups to enterprises — now use Cloudflare as their security perimeter, not just a CDN. Zero Trust Access replaces VPNs. Workers replace origin servers. AI Gateway proxies LLM traffic.
 
-No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 32 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
+No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 36 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
 
 ---
 

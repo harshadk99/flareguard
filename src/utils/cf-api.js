@@ -6,7 +6,9 @@
 /** Map API path prefixes to the token permission needed for that call. */
 const PATH_PERMISSION_HINTS = [
   [/\/zones\/[^/]+\/settings/, 'Zone Settings Read (or Zone Read)'],
+  [/\/zones\/[^/]+\/cache\/origin_post_quantum_encryption/, 'Zone Settings Read (or Zone Read)'],
   [/\/zones\/[^/]+\/dnssec/, 'DNS Read'],
+  [/\/zones\/[^/]+\/dns_records/, 'DNS Read'],
   [/\/zones\/[^/]+\/rulesets\/phases\/http_request_firewall_managed/, 'Zone WAF / Firewall Services Read'],
   [/\/zones\/[^/]+\/rulesets\/phases\/http_ratelimit/, 'Zone WAF / Firewall Services Read'],
   [/\/zones\/[^/]+\/rate_limits/, 'Zone WAF / Firewall Services Read'],
@@ -130,6 +132,11 @@ export class CloudflareAPI {
 
   getDNSSEC(zoneId) {
     return this.#get(`/zones/${zoneId}/dnssec`);
+  }
+
+  /** Origin Post-Quantum Encryption setting (preferred | supported | off). */
+  getOriginPostQuantum(zoneId) {
+    return this.#get(`/zones/${zoneId}/cache/origin_post_quantum_encryption`);
   }
 
   /** All DNS records for the zone (used to tell a Pages/Workers-only zone from one with a real origin). */

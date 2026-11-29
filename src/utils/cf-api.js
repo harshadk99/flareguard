@@ -19,6 +19,7 @@ const PATH_PERMISSION_HINTS = [
   [/\/accounts\/[^/]+\/logpush/, 'Logs Read'],
   [/\/accounts\/[^/]+\/access\//, 'Access: Apps and Policies Read'],
   [/\/accounts\/[^/]+\/workers\//, 'Workers Scripts Read'],
+  [/\/accounts\/[^/]+\/ai-gateway/, 'AI Gateway Read'],
   [/\/zones\?/, 'Zone Read'],
   [/\/zones\/[^/]+$/, 'Zone Read'],
 ];
@@ -220,5 +221,12 @@ export class CloudflareAPI {
 
   listIdentityProviders(accountId) {
     return this.#get(`/accounts/${accountId}/access/identity_providers`);
+  }
+
+  // ── AI ────────────────────────────────────────────────────────────────────
+
+  /** AI Gateways for the account, with per-gateway settings (auth, logs, rate limit, guardrails). */
+  listAIGateways(accountId) {
+    return this.#get(`/accounts/${accountId}/ai-gateway/gateways?per_page=50`);
   }
 }

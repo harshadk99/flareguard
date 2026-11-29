@@ -1,0 +1,35 @@
+# OWASP Top 10 for Large Language Model Applications (2025)
+# Source: https://genai.owasp.org/llm-top-10/
+# Framework version: 2025
+# Maintained by: OWASP GenAI Security Project
+#
+# Only risks referenced in FlareGuard's AI-surface baseline are listed here.
+# When OWASP publishes a new edition, add the dated file and update mappings/index.yaml.
+
+framework: OWASP Top 10 for LLM Applications
+version: "2025"
+published: "2024-11-18"
+url: https://genai.owasp.org/llm-top-10/
+
+controls:
+
+  LLM01:
+    title: Prompt Injection
+    description: >
+      User prompts alter the LLM's behavior in unintended ways. Guardrails that
+      screen prompts and responses reduce exposure.
+    url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+
+  LLM02:
+    title: Sensitive Information Disclosure
+    description: >
+      LLMs may reveal sensitive data in outputs. Data-loss-prevention and
+      response guardrails reduce leakage.
+    url: https://genai.owasp.org/llmrisk/llm02-sensitive-information-disclosure/
+
+  LLM10:
+    title: Unbounded Consumption
+    description: >
+      Uncontrolled inference volume enables denial-of-service and runaway cost.
+      Authentication and rate limiting bound consumption.
+    url: https://genai.owasp.org/llmrisk/llm10-unbounded-consumption/

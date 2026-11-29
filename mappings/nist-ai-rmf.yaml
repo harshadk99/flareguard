@@ -1,0 +1,49 @@
+# NIST AI Risk Management Framework (AI RMF 1.0) — Subcategory Reference
+# Source: https://www.nist.gov/itl/ai-risk-management-framework
+# Framework version: 1.0 (January 2023)
+# Maintained by: National Institute of Standards and Technology (NIST)
+#
+# The AI RMF is organized into four functions — GOVERN, MAP, MEASURE, MANAGE —
+# each with categories and subcategories. Only subcategories referenced in
+# FlareGuard's AI-surface baseline are listed here.
+# When NIST publishes AI RMF 2.0, add nist-ai-rmf-2.yaml and update mappings/index.yaml.
+
+framework: NIST AI RMF
+version: "1.0"
+published: "2023-01-26"
+url: https://www.nist.gov/itl/ai-risk-management-framework
+
+controls:
+
+  MEASURE-2.6:
+    title: AI system safety is evaluated
+    function: MEASURE
+    description: >
+      The AI system is evaluated regularly for safety risks, including unsafe or
+      inappropriate content in prompts and responses.
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+
+  MEASURE-2.7:
+    title: AI system security and resilience are evaluated
+    function: MEASURE
+    description: >
+      AI system security and resilience — including resistance to adversarial
+      attacks such as prompt injection and resource-exhaustion abuse — are
+      evaluated and documented.
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+
+  MANAGE-2.1:
+    title: Resources to manage AI risks are in place
+    function: MANAGE
+    description: >
+      Mechanisms are in place and applied to sustain the value of deployed AI
+      systems, including controls that limit unauthorized access and abuse.
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+
+  MANAGE-4.1:
+    title: Post-deployment monitoring is implemented
+    function: MANAGE
+    description: >
+      Post-deployment AI system monitoring plans are implemented, including
+      logging of inferences to detect misuse, drift, and incidents.
+    url: https://www.nist.gov/itl/ai-risk-management-framework

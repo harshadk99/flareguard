@@ -59,8 +59,11 @@ function gwRateLimited(g) {
 }
 
 function gwGuardrails(g) {
+  // Cloudflare omits `guardrails` entirely when none are configured, so an
+  // absent/null value is a definite "off" (FAIL), not indeterminate. Enabled
+  // means at least one prompt/response category is set to BLOCK or FLAG.
   const gr = g.guardrails;
-  if (gr == null) return undefined;
+  if (gr == null) return false;
   const active = sec => !!sec && Object.values(sec).some(v => v === 'BLOCK' || v === 'FLAG');
   return active(gr.prompt) || active(gr.response);
 }

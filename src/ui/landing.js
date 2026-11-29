@@ -308,13 +308,12 @@ footer a{color:var(--orange);text-decoration:none}
       </ul>
     </div>
     <div class="check-category">
-      <h4>Transport Security <span class="cat-count">5</span></h4>
+      <h4>Transport Security <span class="cat-count">4</span></h4>
       <ul class="check-list">
         <li><span class="sev sev-HIGH">HIGH</span>HSTS enabled (CIS 3.10)</li>
         <li><span class="sev sev-MEDIUM">MED</span>HSTS max-age ≥ 6 months</li>
         <li><span class="sev sev-MEDIUM">MED</span>Automatic HTTPS Rewrites</li>
         <li><span class="sev sev-HIGH">HIGH</span>Authenticated Origin Pulls (mTLS)</li>
-        <li><span class="sev sev-MEDIUM">MED</span>Certificate Transparency Monitoring</li>
       </ul>
     </div>
     <div class="check-category">

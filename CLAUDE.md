@@ -13,7 +13,7 @@
 ## Directory Structure
 ```
 src/
-  index.js                  — Worker entry point + router + queue consumer
+  index.jsx                 — Hono app entry point + router + queue consumer (SSR pages + API)
   api/routes.js             — REST handlers (privacy enforcement lives here)
   audit/
     engine.js               — Unified baseline-driven audit engine
@@ -32,7 +32,15 @@ src/
   auth/
     cloudflare-oauth.js     — "Connect with Cloudflare" OAuth logic (Auth Code + PKCE, scopes)
     routes.js               — /auth/cf/start + /auth/cf/callback handlers (stateless, cookie-carried PKCE)
-  ui/dashboard.js           — Single-file SPA served by the Worker
+  ui/                       — Premium-dark UI (Hono JSX, server-rendered)
+    Landing.jsx             — Marketing page + SSR sample report
+    Dashboard.jsx           — /audit tool shell (forms, tabs, result mount)
+    theme.js                — Design-system CSS (tokens, components)
+    sample-report.js        — Built-in sample findings for the demo state
+    components/
+      Shell.jsx             — Document/head, TopBar, Footer
+      ui.jsx                — Isomorphic Summary/Findings/control components
+  client/app.jsx            — Client island (hono/jsx/dom): interactivity + exports, bundled to public/app.js
   utils/
     cf-api.js               — Cloudflare API client
     privacy.js              — hashId() for one-way ID hashing
@@ -45,7 +53,8 @@ baseline.yaml               — Security check definitions (YAML)
 ## API Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
-| GET  | `/` | Dashboard SPA |
+| GET  | `/` | Landing page (SSR) + sample report |
+| GET  | `/audit` | Audit dashboard (SSR shell + client island) |
 | GET  | `/api/status` | Feature flags + privacy attestation |
 | POST | `/api/test-connection` | Validates credentials via live Cloudflare API call |
 | POST | `/api/audit/zone` | Run a zone security audit |

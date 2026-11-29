@@ -302,3 +302,50 @@
 # retired the `certificate_transparency_monitoring` zone setting, so the check
 # always returned ERROR ("Undefined zone setting"). CT monitoring is now managed
 # per-certificate, not via a zone toggle — revisit as a certificate-API check.
+
+# ── AI Gateway ────────────────────────────────────────────────────────────────
+# Posture of the AI control plane in front of LLM traffic. Account-scoped —
+# evaluated only when an account_id is supplied. Mapped to NIST AI RMF 1.0 and
+# the OWASP Top 10 for LLM Applications in addition to NIST SP 800-53.
+- id: AI-GW-001
+  name: AI Gateways require Authenticated Gateway
+  category: AI Gateway
+  service: ai-gateway
+  severity: HIGH
+  nist_controls: [AC-3, IA-2]
+  nist_ai_rmf: [MANAGE-2.1, MEASURE-2.7]
+  owasp_llm: [LLM10, LLM02]
+  dashboard_path: ai/ai-gateway
+  remediation: Turn on Authenticated Gateway (Settings > Authentication) so the gateway only accepts requests bearing a valid cf-aig-authorization token.
+
+- id: AI-GW-002
+  name: AI Gateways enable Guardrails
+  category: AI Gateway
+  service: ai-gateway
+  severity: MEDIUM
+  nist_controls: [SI-3]
+  nist_ai_rmf: [MEASURE-2.6, MEASURE-2.7]
+  owasp_llm: [LLM01]
+  dashboard_path: ai/ai-gateway
+  remediation: Enable Guardrails and set at least prompt-injection (P1) to BLOCK on prompts and responses to screen unsafe or malicious content.
+
+- id: AI-GW-003
+  name: AI Gateways enforce rate limiting
+  category: AI Gateway
+  service: ai-gateway
+  severity: MEDIUM
+  nist_controls: [SC-5]
+  nist_ai_rmf: [MANAGE-2.1, MEASURE-2.7]
+  owasp_llm: [LLM10]
+  dashboard_path: ai/ai-gateway
+  remediation: Configure rate limiting (Settings > Rate-limiting) so inference volume and cost are bounded against denial-of-service and runaway spend.
+
+- id: AI-GW-004
+  name: AI Gateways collect logs
+  category: AI Gateway
+  service: ai-gateway
+  severity: LOW
+  nist_controls: [AU-2, SI-4]
+  nist_ai_rmf: [MANAGE-4.1]
+  dashboard_path: ai/ai-gateway
+  remediation: Keep log collection enabled so inferences are recorded for monitoring, abuse detection, and incident response.

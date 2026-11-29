@@ -14,6 +14,7 @@ import { evaluateWorkers } from './evaluators/workers.js';
 import { evaluatePageShield } from './evaluators/page-shield.js';
 import { evaluateLogpush } from './evaluators/logpush.js';
 import { evaluateOriginPull } from './evaluators/origin-pull.js';
+import { evaluateAIGateway } from './evaluators/ai-gateway.js';
 
 // Baseline is bundled at deploy time — loaded once per isolate lifetime.
 // Override with env.BASELINE_YAML (tests / local experiments) — never cached into _baseline.
@@ -141,6 +142,7 @@ async function dispatch(check, api, zoneId, accountId, zone) {
       case 'page-shield':  finding = await evaluatePageShield(check, api, zoneId); break;
       case 'logpush':      finding = await evaluateLogpush(check, api, zoneId, accountId); break;
       case 'origin-pull':  finding = await evaluateOriginPull(check, api, zoneId); break;
+      case 'ai-gateway':   finding = await evaluateAIGateway(check, api, accountId); break;
       default:
         finding = naFinding(check, `Service "${check.service}" not implemented.`);
     }
@@ -148,7 +150,9 @@ async function dispatch(check, api, zoneId, accountId, zone) {
     finding = errorFinding(check, `Evaluator threw an unexpected error: ${err.message}`);
   }
 
-  finding.resolved_controls = resolveControls(check.nist_controls, check.cis_controls);
+  finding.resolved_controls = resolveControls(
+    check.nist_controls, check.cis_controls, check.nist_ai_rmf, check.owasp_llm
+  );
 
   // Attach dashboard deep-link path from baseline when present
   if (check.dashboard_path) {

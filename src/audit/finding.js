@@ -61,6 +61,8 @@ export function result(check, status, message, remediation) {
     severity: check.severity,
     nist_controls: check.nist_controls ?? [],
     cis_controls: check.cis_controls ?? [],
+    nist_ai_rmf: check.nist_ai_rmf ?? [],
+    owasp_llm: check.owasp_llm ?? [],
     status,
     message,
     remediation: ['FAIL', 'WARNING'].includes(status) ? (remediation ?? check.remediation ?? null) : null,

@@ -12,3 +12,13 @@ frameworks:
     active: v8
     file: cis-v8.yaml
     next_expected: v9 (no published date)
+
+  nist_ai_rmf:
+    active: "1.0"
+    file: nist-ai-rmf.yaml
+    next_expected: 2.0 (no published date)
+
+  owasp_llm:
+    active: "2025"
+    file: owasp-llm.yaml
+    next_expected: next annual edition

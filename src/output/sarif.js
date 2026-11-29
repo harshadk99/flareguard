@@ -13,7 +13,7 @@
  * Privacy: no raw tokens or IDs. Zone names come straight from the report (the
  * engine already hashes raw IDs); nothing new is persisted here.
  */
-import { NIST_800_53, CIS_V8, FRAMEWORK_VERSIONS } from '../utils/mappings.js';
+import { NIST_800_53, CIS_V8, NIST_AI_RMF, OWASP_LLM, FRAMEWORK_VERSIONS } from '../utils/mappings.js';
 
 const SARIF_SCHEMA = 'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json';
 const INFO_URI = 'https://github.com/harshadk99/flareguard';
@@ -39,70 +39,74 @@ function ruleIdFor(finding) {
   return finding.id;
 }
 
-/** Build the two framework taxonomy components (only taxa actually referenced). */
-function buildTaxonomies(referencedNist, referencedCis) {
+/** One SARIF taxonomy component for a framework, with only its referenced taxa. */
+function taxonomyComponent({ name, guid, informationUri, organization, shortDescription, dict, refs }) {
+  return {
+    name,
+    guid,
+    informationUri,
+    organization,
+    shortDescription: { text: shortDescription },
+    isComprehensive: false,
+    taxa: [...refs].sort().map(id => {
+      const c = dict[id] || {};
+      const props = {};
+      if (c.family) props.family = c.family;
+      if (c.function) props.function = c.function;
+      if (c.group) { props.group = c.group; props.implementation_groups = c.implementation_groups || []; }
+      return {
+        id,
+        name: c.title || id,
+        shortDescription: { text: c.description || c.title || id },
+        ...(c.url ? { helpUri: c.url } : {}),
+        ...(Object.keys(props).length ? { properties: props } : {}),
+      };
+    }),
+  };
+}
+
+/** Build framework taxonomy components (only taxa actually referenced). */
+function buildTaxonomies(refs) {
   const taxonomies = [];
-
-  if (referencedNist.size) {
-    taxonomies.push({
-      name: FRAMEWORK_VERSIONS.nist_800_53,
-      guid: 'a1f3e9b0-1d2c-4a6e-9b7d-000000000053',
-      informationUri: 'https://csrc.nist.gov/projects/risk-management/sp800-53-controls',
-      organization: 'NIST',
-      shortDescription: { text: 'NIST SP 800-53 Rev 5 security and privacy controls.' },
-      isComprehensive: false,
-      taxa: [...referencedNist].sort().map(id => {
-        const c = NIST_800_53[id] || {};
-        return {
-          id,
-          name: c.title || id,
-          shortDescription: { text: c.description || c.title || id },
-          ...(c.url ? { helpUri: c.url } : {}),
-          ...(c.family ? { properties: { family: c.family } } : {}),
-        };
-      }),
-    });
-  }
-
-  if (referencedCis.size) {
-    taxonomies.push({
-      name: FRAMEWORK_VERSIONS.cis_controls,
-      guid: 'b2e4f0c1-2e3d-4b7f-ac8e-000000000008',
-      informationUri: 'https://www.cisecurity.org/controls/v8',
-      organization: 'CIS',
-      shortDescription: { text: 'CIS Controls v8 safeguards.' },
-      isComprehensive: false,
-      taxa: [...referencedCis].sort().map(id => {
-        const c = CIS_V8[id] || {};
-        return {
-          id,
-          name: c.title || id,
-          shortDescription: { text: c.description || c.title || id },
-          ...(c.url ? { helpUri: c.url } : {}),
-          ...(c.group ? { properties: { group: c.group, implementation_groups: c.implementation_groups || [] } } : {}),
-        };
-      }),
-    });
-  }
-
+  if (refs.nist.size) taxonomies.push(taxonomyComponent({
+    name: FRAMEWORK_VERSIONS.nist_800_53, guid: 'a1f3e9b0-1d2c-4a6e-9b7d-000000000053',
+    informationUri: 'https://csrc.nist.gov/projects/risk-management/sp800-53-controls',
+    organization: 'NIST', shortDescription: 'NIST SP 800-53 Rev 5 security and privacy controls.',
+    dict: NIST_800_53, refs: refs.nist,
+  }));
+  if (refs.cis.size) taxonomies.push(taxonomyComponent({
+    name: FRAMEWORK_VERSIONS.cis_controls, guid: 'b2e4f0c1-2e3d-4b7f-ac8e-000000000008',
+    informationUri: 'https://www.cisecurity.org/controls/v8',
+    organization: 'CIS', shortDescription: 'CIS Controls v8 safeguards.',
+    dict: CIS_V8, refs: refs.cis,
+  }));
+  if (refs.aiRmf.size) taxonomies.push(taxonomyComponent({
+    name: FRAMEWORK_VERSIONS.nist_ai_rmf, guid: 'c3f5a1d2-3f4e-4c8a-bd9f-000000000a1f',
+    informationUri: 'https://www.nist.gov/itl/ai-risk-management-framework',
+    organization: 'NIST', shortDescription: 'NIST AI Risk Management Framework 1.0 subcategories.',
+    dict: NIST_AI_RMF, refs: refs.aiRmf,
+  }));
+  if (refs.owasp.size) taxonomies.push(taxonomyComponent({
+    name: FRAMEWORK_VERSIONS.owasp_llm, guid: 'd4a6b2e3-4a5f-4d9b-ce0a-0000000010ff',
+    informationUri: 'https://genai.owasp.org/llm-top-10/',
+    organization: 'OWASP', shortDescription: 'OWASP Top 10 for LLM Applications 2025.',
+    dict: OWASP_LLM, refs: refs.owasp,
+  }));
   return taxonomies;
 }
 
 /** Relationships linking a rule to its taxa in the taxonomy components. */
 function relationshipsFor(finding) {
   const rels = [];
-  for (const id of finding.nist_controls || []) {
-    rels.push({
-      target: { id, toolComponent: { name: FRAMEWORK_VERSIONS.nist_800_53 } },
-      kinds: ['relevant'],
-    });
-  }
-  for (const id of finding.cis_controls || []) {
-    rels.push({
-      target: { id, toolComponent: { name: FRAMEWORK_VERSIONS.cis_controls } },
-      kinds: ['relevant'],
-    });
-  }
+  const link = (ids, frameworkName) => {
+    for (const id of ids || []) {
+      rels.push({ target: { id, toolComponent: { name: frameworkName } }, kinds: ['relevant'] });
+    }
+  };
+  link(finding.nist_controls, FRAMEWORK_VERSIONS.nist_800_53);
+  link(finding.cis_controls, FRAMEWORK_VERSIONS.cis_controls);
+  link(finding.nist_ai_rmf, FRAMEWORK_VERSIONS.nist_ai_rmf);
+  link(finding.owasp_llm, FRAMEWORK_VERSIONS.owasp_llm);
   return rels;
 }
 
@@ -123,6 +127,8 @@ function tagsFor(finding) {
   if (finding.category) tags.push(`category/${finding.category}`);
   for (const id of finding.nist_controls || []) tags.push(`external/nist-800-53/${id}`);
   for (const id of finding.cis_controls || []) tags.push(`external/cis-v8/${id}`);
+  for (const id of finding.nist_ai_rmf || []) tags.push(`external/nist-ai-rmf/${id}`);
+  for (const id of finding.owasp_llm || []) tags.push(`external/owasp-llm/${id}`);
   return tags;
 }
 
@@ -218,17 +224,18 @@ export function toSarif(report, opts = {}) {
 
   // Dedup rules by check id; collect referenced taxa across all surfaced findings.
   const rules = new Map();
-  const referencedNist = new Set();
-  const referencedCis = new Set();
+  const refs = { nist: new Set(), cis: new Set(), aiRmf: new Set(), owasp: new Set() };
 
   for (const { finding } of collected) {
     if (!rules.has(finding.id)) rules.set(finding.id, ruleFor(finding));
-    for (const id of finding.nist_controls || []) referencedNist.add(id);
-    for (const id of finding.cis_controls || []) referencedCis.add(id);
+    for (const id of finding.nist_controls || []) refs.nist.add(id);
+    for (const id of finding.cis_controls || []) refs.cis.add(id);
+    for (const id of finding.nist_ai_rmf || []) refs.aiRmf.add(id);
+    for (const id of finding.owasp_llm || []) refs.owasp.add(id);
   }
 
   const results = collected.map(({ finding, zoneLabel }) => resultFor(finding, zoneLabel));
-  const taxonomies = buildTaxonomies(referencedNist, referencedCis);
+  const taxonomies = buildTaxonomies(refs);
 
   return {
     $schema: SARIF_SCHEMA,

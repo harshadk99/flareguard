@@ -2,6 +2,8 @@
 
 **An open-source security configuration auditor for the Cloudflare control plane** — zone settings, WAF, DNS, Zero Trust, Workers, and more. Runs as a Worker; connect through Cloudflare's OAuth consent screen or paste a read-only API token, and get a scored report.
 
+> **Audits your configuration, not your code.** FlareGuard checks how your Cloudflare account is set up (CSPM), so it complements source-code and agentic security auditors (such as `cloudflare/security-audit-skill`) rather than competing with them. Run both for full coverage, and see [Run as an agent skill](#4-run-as-an-agent-skill) to use FlareGuard the same way.
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm](https://img.shields.io/npm/v/@harshad99/flareguard?color=cb3837&logo=npm)](https://www.npmjs.com/package/@harshad99/flareguard)
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://flareguard.harshad-surfer.workers.dev/)
@@ -34,13 +36,13 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 - A **severity-weighted security score** (0–100) — CRITICAL findings weigh more than LOW; WARNING earns half credit; ERROR/N/A are excluded
 - **Open CRITICAL / HIGH counts** so risk isn't hidden behind an average
 - **Per-finding remediation guidance** with Cloudflare dashboard path hints
-- **NIST SP 800-53 Rev 5** and **CIS Controls v8** control mappings — resolved to full titles, descriptions, and reference URLs
+- **NIST SP 800-53 Rev 5**, **CIS Controls v8**, **NIST AI RMF 1.0**, and **OWASP Top 10 for LLM Applications** control mappings, resolved to full titles, descriptions, and reference URLs
 - **Optional drift / history** when D1 storage is enabled (off by default — privacy-first, stateless deploy)
 - **Zombie Worker detection** — stale scripts with no routes on the audited zone
 
 ---
 
-## Security Baseline — 28 Checks Across 12 Categories
+## Security Baseline — 32 Checks Across 13 Categories
 
 | Category | Checks | Severity Range | Framework Coverage |
 |----------|--------|----------------|--------------------|
@@ -56,6 +58,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 | Observability | 3 | HIGH → MEDIUM | NIST AU-2, SI-4, CIS 6.1, 8.2 |
 | Protocol Hygiene | 3 | LOW | NIST CM-6, CIS 12.6 |
 | Content Security | 1 | LOW | NIST SI-8, CIS 9.3 |
+| AI Gateway | 4 | HIGH → LOW | NIST AI RMF, OWASP LLM, NIST AC-3, SC-5 |
 
 Selected checks:
 
@@ -75,6 +78,8 @@ Selected checks:
 | ZT-002 | Identity provider configured | HIGH | — | IA-2, IA-8 |
 | WRK-001 | No zombie workers (stale + unrouted) | HIGH | — | CM-2, CM-8 |
 | WRK-002 | No plain-text secret-like environment variables | CRITICAL | — | IA-5, SC-12 |
+| AI-GW-001 | AI Gateways require Authenticated Gateway | HIGH | — | AC-3, IA-2 · AI RMF MANAGE-2.1 · LLM10 |
+| AI-GW-002 | AI Gateways enable Guardrails | MEDIUM | — | SI-3 · AI RMF MEASURE-2.6 · LLM01 |
 
 ---
 
@@ -90,7 +95,7 @@ POST /api/audit/zone
          │
          ├── Audit Engine
          │       │
-         │       ├── baseline.yaml  ← 28 checks, declarative YAML
+         │       ├── baseline.yaml  ← 32 checks, declarative YAML
          │       ├── Dispatcher     ← routes check.service → evaluator
          │       │
          │       ├── zone-setting   (SSL, TLS, HSTS, HTTP/2+3, mTLS, IPv6...)
@@ -105,7 +110,9 @@ POST /api/audit/zone
          │
          ├── Mappings Layer
          │       ├── NIST SP 800-53 Rev 5  (24 controls, fully resolved)
-         │       └── CIS Controls v8       (5 controls, with IG metadata)
+         │       ├── CIS Controls v8       (5 controls, with IG metadata)
+         │       ├── NIST AI RMF 1.0       (4 subcategories, AI-surface checks)
+         │       └── OWASP LLM Top 10 2025 (3 risks, AI-surface checks)
          │
          └── Report Builder
                  └── score, findings[], resolved_controls[], framework_versions{}
@@ -121,11 +128,13 @@ POST /api/audit/zone
 
 ```
 flareguard/
-├── baseline.yaml                   # 28 security checks — the only file you edit to add checks
+├── baseline.yaml                   # 32 security checks — the only file you edit to add checks
 ├── mappings/
 │   ├── index.yaml                  # declares active framework version per framework
 │   ├── nist-800-53-r5.yaml         # NIST SP 800-53 Rev 5 — source of truth for 24 controls
-│   └── cis-v8.yaml                 # CIS Controls v8 — source of truth for 5 controls
+│   ├── cis-v8.yaml                 # CIS Controls v8 — source of truth for 5 controls
+│   ├── nist-ai-rmf.yaml            # NIST AI RMF 1.0 — source of truth for AI-surface subcategories
+│   └── owasp-llm.yaml              # OWASP LLM Top 10 2025 — source of truth for LLM risks
 ├── migrations/
 │   └── 0001_init.sql               # D1 schema (audits, findings, workers tables)
 └── src/
@@ -237,7 +246,7 @@ Exit codes: `0` ok (and any gate passed) · `1` gate failed · `2` usage / auth 
 
 #### GitHub code scanning (SARIF)
 
-FlareGuard can emit [SARIF](https://sarifweb.azurewebsites.net/) 2.1.0 so findings land in your repo's **Security → Code scanning** tab as first-class alerts (severity, dedup across runs, PR annotations). Each finding carries its NIST SP 800-53 and CIS v8 mappings as SARIF taxonomies, so the control↔configuration mapping travels with the report.
+FlareGuard can emit [SARIF](https://sarifweb.azurewebsites.net/) 2.1.0 so findings land in your repo's **Security → Code scanning** tab as first-class alerts (severity, dedup across runs, PR annotations). Each finding carries its NIST SP 800-53, CIS v8, NIST AI RMF, and OWASP LLM Top 10 mappings as SARIF taxonomies, so the control↔configuration mapping travels with the report.
 
 ```bash
 npx @harshad99/flareguard audit --zone <zone-id> --sarif flareguard.sarif
@@ -285,6 +294,22 @@ npm install
 npm run dev
 # → http://localhost:8787
 ```
+
+### 4. Run as an agent skill
+
+FlareGuard ships a [Claude Code / Agent skill](skill/) that wraps the CLI, so a coding
+agent can run an audit on request and explain the findings. It's the CSPM companion to
+source-code auditors like `cloudflare/security-audit-skill`.
+
+```bash
+# user-level (every project) …
+cp -r skill/cloudflare-config-audit ~/.claude/skills/
+# … or project-level
+mkdir -p .claude/skills && cp -r skill/cloudflare-config-audit .claude/skills/
+```
+
+Then ask your agent: *"audit my Cloudflare zone"* or *"check my AI Gateway config."*
+See [`skill/README.md`](skill/README.md) for details.
 
 ### Enable Persistent Storage (optional)
 
@@ -416,7 +441,7 @@ For checks that require custom API calls, add an evaluator in `src/audit/evaluat
 
 Cloudflare serves over 20% of the internet. The organizations running on it — from startups to enterprises — now use Cloudflare as their security perimeter, not just a CDN. Zero Trust Access replaces VPNs. Workers replace origin servers. AI Gateway proxies LLM traffic.
 
-No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 28 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
+No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 32 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
 
 ---
 

@@ -5,11 +5,15 @@
  * Active frameworks:
  *   NIST SP 800-53 Rev 5  (mappings/nist-800-53-r5.yaml)
  *   CIS Controls v8       (mappings/cis-v8.yaml)
+ *   NIST AI RMF 1.0       (mappings/nist-ai-rmf.yaml)
+ *   OWASP LLM Top 10 2025 (mappings/owasp-llm.yaml)
  */
 
 export const FRAMEWORK_VERSIONS = {
   nist_800_53: 'NIST SP 800-53 Rev 5',
   cis_controls: 'CIS Controls v8',
+  nist_ai_rmf: 'NIST AI RMF 1.0',
+  owasp_llm: 'OWASP Top 10 for LLM Applications 2025',
 };
 
 // ── NIST SP 800-53 Rev 5 ──────────────────────────────────────────────────────
@@ -201,16 +205,71 @@ export const CIS_V8 = {
   },
 };
 
+// ── NIST AI RMF 1.0 ───────────────────────────────────────────────────────────
+// AI Risk Management Framework subcategories, used for AI-surface checks
+// (AI Gateway, Workers AI). One reference URL for the framework, like CIS.
+
+const AI_RMF_URL = 'https://www.nist.gov/itl/ai-risk-management-framework';
+
+export const NIST_AI_RMF = {
+  'MEASURE-2.6': {
+    title: 'AI system safety is evaluated',
+    function: 'MEASURE',
+    description: 'The AI system is evaluated regularly for safety risks, including unsafe or inappropriate content in prompts and responses.',
+    url: AI_RMF_URL,
+  },
+  'MEASURE-2.7': {
+    title: 'AI system security and resilience are evaluated',
+    function: 'MEASURE',
+    description: 'AI system security and resilience — including resistance to adversarial attacks such as prompt injection and resource-exhaustion abuse — are evaluated and documented.',
+    url: AI_RMF_URL,
+  },
+  'MANAGE-2.1': {
+    title: 'Resources to manage AI risks are in place',
+    function: 'MANAGE',
+    description: 'Mechanisms are in place and applied to sustain the value of deployed AI systems, including controls that limit unauthorized access and abuse.',
+    url: AI_RMF_URL,
+  },
+  'MANAGE-4.1': {
+    title: 'Post-deployment monitoring is implemented',
+    function: 'MANAGE',
+    description: 'Post-deployment AI system monitoring plans are implemented, including logging of inferences to detect misuse, drift, and incidents.',
+    url: AI_RMF_URL,
+  },
+};
+
+// ── OWASP Top 10 for LLM Applications (2025) ──────────────────────────────────
+
+export const OWASP_LLM = {
+  'LLM01': {
+    title: 'Prompt Injection',
+    description: 'User prompts alter the LLM\'s behavior in unintended ways. Guardrails that screen prompts and responses reduce exposure.',
+    url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
+  },
+  'LLM02': {
+    title: 'Sensitive Information Disclosure',
+    description: 'LLMs may reveal sensitive data in outputs. Data-loss-prevention and response guardrails reduce leakage.',
+    url: 'https://genai.owasp.org/llmrisk/llm02-sensitive-information-disclosure/',
+  },
+  'LLM10': {
+    title: 'Unbounded Consumption',
+    description: 'Uncontrolled inference volume enables denial-of-service and runaway cost. Authentication and rate limiting bound consumption.',
+    url: 'https://genai.owasp.org/llmrisk/llm10-unbounded-consumption/',
+  },
+};
+
 // ── Resolver ──────────────────────────────────────────────────────────────────
 
 /**
- * Resolve an array of control IDs to full metadata objects.
- * Unknown IDs are returned as { id, title: id } so findings never break.
+ * Resolve arrays of control IDs to full metadata objects, across every mapped
+ * framework. Unknown IDs are returned as { id, title: id } so findings never break.
  */
-export function resolveControls(nistIds = [], cisIds = []) {
+export function resolveControls(nistIds = [], cisIds = [], aiRmfIds = [], owaspIds = []) {
   return {
-    nist: nistIds.map(id => ({ id, ...NIST_800_53[id] ?? { title: id, description: null, url: null } })),
-    cis:  cisIds.map(id => ({ id, ...CIS_V8[id]      ?? { title: id, description: null, url: null } })),
+    nist:    nistIds.map(id => ({ id, ...NIST_800_53[id] ?? { title: id, description: null, url: null } })),
+    cis:     cisIds.map(id => ({ id, ...CIS_V8[id]       ?? { title: id, description: null, url: null } })),
+    nist_ai_rmf: aiRmfIds.map(id => ({ id, ...NIST_AI_RMF[id] ?? { title: id, description: null, url: null } })),
+    owasp_llm:   owaspIds.map(id => ({ id, ...OWASP_LLM[id]   ?? { title: id, description: null, url: null } })),
     framework_versions: FRAMEWORK_VERSIONS,
   };
 }

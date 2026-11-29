@@ -13,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/harshadk99/flareguard/issues"
   },
-  "main": "src/index.js",
+  "main": "src/index.jsx",
   "type": "module",
   "bin": {
     "flareguard": "bin/flareguard.js"
@@ -29,8 +29,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run sync-baseline && wrangler dev --local",
-    "deploy": "npm run sync-baseline && wrangler deploy",
+    "build": "npm run sync-baseline && node scripts/build-client.mjs",
+    "build:fonts": "node scripts/fetch-fonts.mjs",
+    "dev": "npm run build && wrangler dev --local",
+    "deploy": "npm run build && wrangler deploy",
     "cli": "node bin/flareguard.js",
     "sync-baseline": "node scripts/embed-baseline.js",
     "prepublishOnly": "npm run sync-baseline",

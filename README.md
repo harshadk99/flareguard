@@ -206,22 +206,14 @@ When NIST or CIS publishes a new revision: add a new mapping file, update `mappi
 
 ## Getting Started
 
+Fastest path: run the CLI against a zone with a read-only token — no clone, no deploy, nothing stored. Want it running continuously? Deploy your own copy. Only hacking on FlareGuard itself needs a local checkout.
+
 ### Prerequisites
 - [Cloudflare](https://cloudflare.com) account with at least one zone
-- [Node.js](https://nodejs.org) v18+
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/)
+- [Node.js](https://nodejs.org) v18+ (the CLI needs nothing else)
+- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/) — only for deploying or local development
 
-### Run Locally
-
-```bash
-git clone https://github.com/harshadk99/flareguard.git
-cd flareguard
-npm install
-npm run dev
-# → http://localhost:8787
-```
-
-### Run as a CLI (`npx`)
+### 1. Run as a CLI (`npx`) — recommended
 
 Audit a zone straight from your terminal or CI — no deploy, nothing stored, same engine as the Worker:
 
@@ -243,9 +235,35 @@ npx @harshad99/flareguard audit --zone <zone-id> --json           # machine-read
 
 Exit codes: `0` ok (and any gate passed) · `1` gate failed · `2` usage / auth / runtime error. The token lives only in memory for the run; IDs are shown as one-way hashes.
 
-### Deploy to Cloudflare (stateless, zero config)
+#### GitHub code scanning (SARIF)
 
-One click — deploys to **your** Cloudflare account, no setup:
+FlareGuard can emit [SARIF](https://sarifweb.azurewebsites.net/) 2.1.0 so findings land in your repo's **Security → Code scanning** tab as first-class alerts (severity, dedup across runs, PR annotations). Each finding carries its NIST SP 800-53 and CIS v8 mappings as SARIF taxonomies, so the control↔configuration mapping travels with the report.
+
+```bash
+npx @harshad99/flareguard audit --zone <zone-id> --sarif flareguard.sarif
+```
+
+A ready-made **GitHub Action** runs the audit and produces the SARIF for you:
+
+```yaml
+- id: scan
+  uses: harshadk99/flareguard@main   # pin to a tag/SHA in production
+  with:
+    api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    zone: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+    fail-on: high
+- if: always()
+  uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: ${{ steps.scan.outputs.sarif-file }}
+    category: flareguard
+```
+
+Full example (scheduled scan + gate): [`examples/github/flareguard-codescan.yml`](examples/github/flareguard-codescan.yml). Action inputs/outputs are documented in [`action.yml`](action.yml). The action never hard-fails on findings — it always writes SARIF so the upload runs, and exposes a `gate-failed` output you can enforce yourself (needs `permissions: security-events: write`).
+
+### 2. Deploy your own (stateless, zero config)
+
+One click — deploys FlareGuard as a Worker in **your** Cloudflare account, no setup:
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/harshadk99/flareguard)
 
@@ -256,7 +274,17 @@ npx wrangler login
 npm run deploy
 ```
 
-No KV, D1, R2, or Queue provisioning needed. The worker is fully operational stateless.
+No KV, D1, R2, or Queue provisioning needed. The worker is fully operational stateless. Because it runs in your own account, the "Connect with Cloudflare" button (optional, see below) works without any public-app setup.
+
+### 3. Run locally (for development)
+
+```bash
+git clone https://github.com/harshadk99/flareguard.git
+cd flareguard
+npm install
+npm run dev
+# → http://localhost:8787
+```
 
 ### Enable Persistent Storage (optional)
 

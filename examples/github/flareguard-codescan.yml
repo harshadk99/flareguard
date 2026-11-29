@@ -1,0 +1,44 @@
+# Example consumer workflow — copy to .github/workflows/ in your own repo.
+#
+# Runs FlareGuard against a Cloudflare zone and publishes findings to the repo's
+# Security > Code scanning tab as SARIF. Add CLOUDFLARE_API_TOKEN (and ZONE_ID)
+# as repository secrets first.
+name: FlareGuard
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'   # weekly, Monday 07:00 UTC
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write   # required to upload SARIF to code scanning
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: FlareGuard audit
+        id: scan
+        uses: harshadk99/flareguard@main   # pin to a tag/SHA in production
+        with:
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          zone: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          # account: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}   # add for ZT + Worker checks
+          fail-on: high        # trips the gate output; does not hard-fail this step
+          sarif-file: flareguard.sarif
+
+      - name: Upload SARIF to code scanning
+        if: always()           # publish findings even when the gate tripped
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif-file }}
+          category: flareguard
+
+      - name: Enforce the gate
+        if: steps.scan.outputs.gate-failed == 'true'
+        run: |
+          echo "::error::FlareGuard gate failed — open findings at or above the threshold."
+          exit 1

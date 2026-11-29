@@ -35,6 +35,15 @@ nav{position:sticky;top:0;z-index:100;background:rgba(15,15,15,.9);backdrop-filt
 .btn-cta:hover{opacity:.88;color:#fff}
 .btn-ghost{display:inline-block;border:1.5px solid var(--border);color:var(--muted);padding:.8rem 2rem;border-radius:8px;font-weight:600;font-size:1rem;text-decoration:none;transition:all .15s}
 .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.hero-cmd{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1.75rem auto 0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-family:'SF Mono',Monaco,monospace;font-size:.85rem;color:var(--text)}
+.hero-cmd .hc-prompt{color:var(--orange);font-weight:700}
+.hero-cmd .hc-copy{margin-left:.4rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.25rem .6rem;border-radius:5px;cursor:pointer;font-family:inherit}
+.hero-cmd .hc-copy:hover{color:var(--text);border-color:var(--orange)}
+.run-badge{display:inline-block;background:var(--orange-dim);border:1px solid var(--orange);color:var(--orange);font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:99px;margin-bottom:.65rem}
+.run-badge.muted{background:transparent;border-color:var(--border);color:var(--muted)}
+.pillar .run-cmd{display:block;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.5rem .6rem;margin-top:.8rem;font-family:'SF Mono',Monaco,monospace;font-size:.72rem;color:var(--orange-light);overflow-x:auto;white-space:nowrap}
+.pillar .run-link{display:inline-block;margin-top:.9rem;font-size:.82rem;font-weight:700;color:var(--orange);text-decoration:none}
+.pillar .run-link:hover{text-decoration:underline}
 
 /* STATS BAR */
 .stats-bar{display:flex;justify-content:center;gap:0;margin:3rem auto 0;max-width:700px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -147,8 +156,14 @@ footer a{color:var(--orange);text-decoration:none}
   <div class="hero-eyebrow">Open Source · MIT License</div>
   <h1>Security posture for<br/><span>the Cloudflare stack</span></h1>
   <p>Mainstream CSPM tools cover AWS, GCP, and Azure infrastructure.<br/>FlareGuard audits your Cloudflare zone configuration against a YAML baseline.</p>
-  <a class="btn-cta" href="/audit">Audit your zone →</a>
+  <a class="btn-cta" href="#run">Run it →</a>
   <a class="btn-ghost" href="https://github.com/harshadk99/flareguard" target="_blank">View on GitHub</a>
+
+  <div class="hero-cmd">
+    <span class="hc-prompt">$</span>
+    <span id="hero-npx">npx @harshad99/flareguard audit --zone &lt;id&gt;</span>
+    <button class="hc-copy" onclick="navigator.clipboard&amp;&amp;navigator.clipboard.writeText('npx @harshad99/flareguard audit --zone &lt;id&gt;');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>
+  </div>
 
   <div class="stats-bar">
     <div class="stat-item"><div class="stat-num">28</div><div class="stat-label">Security checks</div></div>
@@ -401,6 +416,40 @@ footer a{color:var(--orange);text-decoration:none}
 
 <hr class="divider"/>
 
+<!-- RUN IT -->
+<section id="run">
+  <div class="section-label">Get started</div>
+  <div class="section-title">Three ways to run it</div>
+  <div class="section-sub">Same engine everywhere. The token lives in memory for a single request, IDs are one-way hashed, and nothing leaves your control — no account to create, no agent to install.</div>
+  <div class="pillars">
+
+    <div class="pillar">
+      <span class="run-badge">Recommended</span>
+      <h3>CLI &amp; CI</h3>
+      <p>Audit straight from your terminal or pipeline with a read-only API token. Nothing is deployed or hosted. Exit codes gate a build: <code>0</code> ok · <code>1</code> gate failed · <code>2</code> error.</p>
+      <code class="run-cmd">npx @harshad99/flareguard audit --zone &lt;id&gt; --fail-on high</code>
+      <a class="run-link" href="https://github.com/harshadk99/flareguard#run-as-a-cli-npx" target="_blank">CLI docs →</a>
+    </div>
+
+    <div class="pillar">
+      <span class="run-badge">Your account</span>
+      <h3>Deploy your own</h3>
+      <p>One click deploys FlareGuard as a Worker in <em>your</em> Cloudflare account — stateless, zero config, no database. It audits the same stack it runs on, and the code stays yours to read and fork.</p>
+      <code class="run-cmd">npx wrangler deploy  ·  or the Deploy button</code>
+      <a class="run-link" href="https://deploy.workers.cloudflare.com/?url=https://github.com/harshadk99/flareguard" target="_blank">Deploy to Cloudflare →</a>
+    </div>
+
+    <div class="pillar">
+      <span class="run-badge muted">No install</span>
+      <h3>Hosted tool</h3>
+      <p>Try it in the browser: paste a read-only token (or use <em>optional</em> Connect with Cloudflare) and get a scored report in seconds. Nothing is stored unless you enable D1 — good for a quick look before you wire up CI.</p>
+      <code class="run-cmd">flareguard.harshad-surfer.workers.dev/audit</code>
+      <a class="run-link" href="/audit">Open the hosted audit →</a>
+    </div>
+
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
 <section id="how">
   <div class="section-label">How it works</div>
@@ -409,8 +458,8 @@ footer a{color:var(--orange);text-decoration:none}
     <div class="step">
       <div class="step-num">1</div>
       <div class="step-body">
-        <h4>Provide credentials</h4>
-        <p>Enter your Zone ID and a read-only Cloudflare API token. Optionally add an Account ID to enable Zero Trust, Workers, and Logpush checks.</p>
+        <h4>Point it at a zone</h4>
+        <p>Pass a Zone ID and a read-only Cloudflare API token — on the CLI, your own deployed Worker, or the hosted tool. Add an Account ID to also run Zero Trust, Workers, and Logpush checks.</p>
       </div>
     </div>
     <div class="step">
@@ -447,8 +496,8 @@ footer a{color:var(--orange);text-decoration:none}
 <!-- CTA -->
 <div class="cta-section">
   <h2>Audit your Cloudflare zone configuration.</h2>
-  <p>Open source, stateless by default. Paste a read-only token — nothing is stored unless you enable D1.</p>
-  <a class="btn-cta" href="/audit">Audit your zone now →</a>
+  <p>Open source, stateless by default. Run it from your terminal, deploy it to your own account, or try the hosted tool — nothing is stored unless you enable D1.</p>
+  <a class="btn-cta" href="#run">Run it →</a>
   <a class="btn-ghost" href="https://github.com/harshadk99/flareguard" target="_blank" style="margin-left:.75rem">Star on GitHub</a>
 </div>
 

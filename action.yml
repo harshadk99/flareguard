@@ -1,0 +1,89 @@
+name: 'FlareGuard Cloudflare Audit'
+description: 'Audit your Cloudflare control-plane security posture and emit SARIF for GitHub code scanning.'
+author: 'Harshad Sadashiv Kadam'
+branding:
+  icon: 'shield'
+  color: 'orange'
+
+inputs:
+  api-token:
+    description: 'Cloudflare API token with read access. Pass a secret, e.g. ${{ secrets.CLOUDFLARE_API_TOKEN }}.'
+    required: true
+  zone:
+    description: 'Zone ID to audit. Provide this and/or `account`.'
+    required: false
+    default: ''
+  account:
+    description: 'Account ID. With `zone` it also runs Zero Trust + Worker checks; without `zone` it audits every zone in the account.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Mark the scan gate failed if any open finding is >= this severity: low|medium|high|critical. Does not hard-fail the job (see the `gate-failed` output).'
+    required: false
+    default: ''
+  min-score:
+    description: 'Mark the scan gate failed if the score is below this number (0-100).'
+    required: false
+    default: ''
+  sarif-file:
+    description: 'Path to write the SARIF 2.1.0 report to.'
+    required: false
+    default: 'flareguard.sarif'
+  version:
+    description: 'npm version or dist-tag of @harshad99/flareguard to run.'
+    required: false
+    default: 'latest'
+
+outputs:
+  sarif-file:
+    description: 'Path to the generated SARIF file.'
+    value: ${{ steps.run.outputs.sarif-file }}
+  gate-failed:
+    description: 'true if --fail-on / --min-score gate was tripped (the job itself is not failed).'
+    value: ${{ steps.run.outputs.gate-failed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Run FlareGuard audit
+      id: run
+      shell: bash
+      env:
+        # Inputs are passed through the environment and never interpolated into
+        # the script body, so a value cannot inject shell commands.
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        FG_ZONE: ${{ inputs.zone }}
+        FG_ACCOUNT: ${{ inputs.account }}
+        FG_FAIL_ON: ${{ inputs.fail-on }}
+        FG_MIN_SCORE: ${{ inputs.min-score }}
+        FG_SARIF: ${{ inputs.sarif-file }}
+        FG_VERSION: ${{ inputs.version }}
+      run: |
+        set -u
+        args=(audit)
+        [ -n "$FG_ZONE" ] && args+=(--zone "$FG_ZONE")
+        [ -n "$FG_ACCOUNT" ] && args+=(--account "$FG_ACCOUNT")
+        [ -n "$FG_FAIL_ON" ] && args+=(--fail-on "$FG_FAIL_ON")
+        [ -n "$FG_MIN_SCORE" ] && args+=(--min-score "$FG_MIN_SCORE")
+        args+=(--sarif "$FG_SARIF")
+
+        npx -y "@harshad99/flareguard@$FG_VERSION" "${args[@]}"
+        code=$?
+
+        # The SARIF file is written before the gate exit code, so it exists even
+        # when the gate trips. Never hard-fail here: let the SARIF upload run and
+        # let the caller decide, using the gate-failed output.
+        {
+          echo "sarif-file=$FG_SARIF"
+          if [ "$code" -eq 1 ]; then echo "gate-failed=true"; else echo "gate-failed=false"; fi
+        } >> "$GITHUB_OUTPUT"
+
+        if [ "$code" -eq 2 ]; then
+          echo "::error::FlareGuard failed to run (usage / auth / runtime error)."
+          exit 2
+        fi

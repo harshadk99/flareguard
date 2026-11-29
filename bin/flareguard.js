@@ -11,10 +11,11 @@
  * report prints to your terminal (IDs are shown only as one-way hashes).
  */
 import { parseArgs } from 'node:util';
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { runZoneAudit, runAccountAudit } from '../src/audit/engine.js';
+import { toSarif } from '../src/output/sarif.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SEV_RANK = { INFO: 0, LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
@@ -41,6 +42,7 @@ OPTIONS
                      Without --zone it audits every zone in the account.
   --token <token>    API token (prefer the CLOUDFLARE_API_TOKEN env var)
   --json             Print the raw JSON report instead of the summary
+  --sarif <file>     Also write a SARIF 2.1.0 report to <file> (for GitHub code scanning)
   --fail-on <sev>    Exit 1 if any open finding is >= sev: low|medium|high|critical
   --min-score <n>    Exit 1 if the score is below n (0-100)
   -h, --help         Show this help
@@ -134,6 +136,7 @@ export async function main(argv) {
         account: { type: 'string' },
         token: { type: 'string' },
         json: { type: 'boolean', default: false },
+        sarif: { type: 'string' },
         'fail-on': { type: 'string' },
         'min-score': { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
@@ -171,6 +174,16 @@ export async function main(argv) {
   } catch (err) {
     process.stderr.write(red(`audit failed: ${err.message}`) + '\n');
     return 2;
+  }
+
+  if (v.sarif) {
+    try {
+      writeFileSync(v.sarif, JSON.stringify(toSarif(report, { version: version() }), null, 2));
+      if (!v.json) process.stderr.write(dim(`SARIF written to ${v.sarif}`) + '\n');
+    } catch (err) {
+      process.stderr.write(red(`error: could not write SARIF to ${v.sarif}: ${err.message}`) + '\n');
+      return 2;
+    }
   }
 
   process.stdout.write((v.json

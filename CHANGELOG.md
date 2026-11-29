@@ -2,6 +2,12 @@
 
 All notable changes to FlareGuard will be documented in this file.
 
+## [2.1.0] - 2026-11-28
+
+### Added
+- **SARIF 2.1.0 output** (`--sarif <file>` on the CLI): findings export to GitHub code scanning (Security tab) as first-class alerts with severity, dedup, and PR annotations. NIST SP 800-53 and CIS v8 mappings are emitted as SARIF taxonomies + per-rule relationships, so the control↔configuration mapping is machine-readable, not a single static link.
+- **GitHub Action** (`action.yml`): composite action that runs the audit and produces the SARIF. Inputs for zone/account/fail-on/min-score; outputs `sarif-file` and `gate-failed`. Never hard-fails on findings (so the SARIF upload always runs); gating is the caller's choice. Example workflow at `examples/github/flareguard-codescan.yml`.
+
 ## [1.1.0] - 2023-07-15
 
 ### Added

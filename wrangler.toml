@@ -1,7 +1,12 @@
 name = "flareguard"
-main = "src/index.js"
+main = "src/index.jsx"
 compatibility_date = "2024-07-23"
 compatibility_flags = ["nodejs_compat"]
+
+# Static assets (self-hosted fonts + the client island bundle) served from ./public.
+# Non-asset paths fall through to the Worker (SSR pages + API).
+[assets]
+directory = "./public"
 
 # account_id is intentionally omitted so the one-click "Deploy to Cloudflare"
 # button and `wrangler deploy` target the DEPLOYING user's own account.

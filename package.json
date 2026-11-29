@@ -13,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/harshadk99/flareguard/issues"
   },
-  "main": "src/index.js",
+  "main": "src/index.jsx",
   "type": "module",
   "bin": {
     "flareguard": "bin/flareguard.js"
@@ -29,8 +29,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run sync-baseline && wrangler dev --local",
-    "deploy": "npm run sync-baseline && wrangler deploy",
+    "build": "npm run sync-baseline && node scripts/build-client.mjs",
+    "build:fonts": "node scripts/fetch-fonts.mjs",
+    "dev": "npm run build && wrangler dev --local",
+    "deploy": "npm run build && wrangler deploy",
     "cli": "node bin/flareguard.js",
     "sync-baseline": "node scripts/embed-baseline.js",
     "prepublishOnly": "npm run sync-baseline",
@@ -58,11 +60,13 @@
   "license": "MIT",
   "dependencies": {
     "dotenv": "^16.3.1",
+    "hono": "^4.6.14",
     "js-yaml": "^4.3.2",
     "node-fetch": "^3.3.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260927.1",
+    "esbuild": "^0.24.2",
     "wrangler": "^4.169.0"
   }
 }

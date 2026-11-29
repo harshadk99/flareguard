@@ -5,6 +5,14 @@
   },
   "version": "2.1.0",
   "description": "Cloudflare Security Posture Management — full-stack Workers + D1 + KV + R2 + Queues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harshadk99/flareguard.git"
+  },
+  "homepage": "https://github.com/harshadk99/flareguard#readme",
+  "bugs": {
+    "url": "https://github.com/harshadk99/flareguard/issues"
+  },
   "main": "src/index.js",
   "type": "module",
   "bin": {

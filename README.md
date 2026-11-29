@@ -42,7 +42,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 
 ---
 
-## Security Baseline — 36 Checks Across 14 Categories
+## Security Baseline — 38 Checks Across 15 Categories
 
 | Category | Checks | Severity Range | Framework Coverage |
 |----------|--------|----------------|--------------------|
@@ -60,6 +60,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 | Content Security | 1 | LOW | NIST SI-8, CIS 9.3 |
 | AI Gateway | 4 | HIGH → LOW | NIST AI RMF, OWASP LLM, NIST AC-3, SC-5 |
 | Post-Quantum | 1 | LOW | NIST SC-8, SC-13, CIS 3.10 |
+| Network Policy | 2 | MEDIUM → LOW | NIST AC-4, SC-7, CA-9 |
 
 Selected checks:
 
@@ -96,7 +97,7 @@ POST /api/audit/zone
          │
          ├── Audit Engine
          │       │
-         │       ├── baseline.yaml  ← 36 checks, declarative YAML
+         │       ├── baseline.yaml  ← 38 checks, declarative YAML
          │       ├── Dispatcher     ← routes check.service → evaluator
          │       │
          │       ├── zone-setting   (SSL, TLS, HSTS, HTTP/2+3, mTLS, IPv6...)
@@ -129,7 +130,7 @@ POST /api/audit/zone
 
 ```
 flareguard/
-├── baseline.yaml                   # 36 security checks — the only file you edit to add checks
+├── baseline.yaml                   # 38 security checks — the only file you edit to add checks
 ├── mappings/
 │   ├── index.yaml                  # declares active framework version per framework
 │   ├── nist-800-53-r5.yaml         # NIST SP 800-53 Rev 5 — source of truth for 24 controls
@@ -270,6 +271,16 @@ A ready-made **GitHub Action** runs the audit and produces the SARIF for you:
 ```
 
 Full example (scheduled scan + gate): [`examples/github/flareguard-codescan.yml`](examples/github/flareguard-codescan.yml). Action inputs/outputs are documented in [`action.yml`](action.yml). The action never hard-fails on findings — it always writes SARIF so the upload runs, and exposes a `gate-failed` output you can enforce yourself (needs `permissions: security-events: write`).
+
+#### OSCAL assessment results (compliance evidence)
+
+For continuous-assurance and compliance workflows, FlareGuard also emits a [NIST OSCAL](https://pages.nist.gov/OSCAL/) 1.1.2 **assessment-results (SAR)** document — machine-readable evidence keyed to SP 800-53 Rev 5 control IDs and timestamped, ingestible by OSCAL-native continuous-controls-monitoring tools.
+
+```bash
+npx @harshad99/flareguard audit --zone <zone-id> --oscal flareguard-oscal.json
+```
+
+Only assessed controls appear: `PASS` → `satisfied`, `FAIL`/`WARNING` → `not-satisfied`; `NA` and `ERROR` are excluded (a control that could not be evaluated must not read as either satisfied or failed). This is the config-posture complement to the continuous-assurance argument that automation alone is not proof — the record is kept per control, over time.
 
 ### 2. Deploy your own (stateless, zero config)
 
@@ -442,7 +453,7 @@ For checks that require custom API calls, add an evaluator in `src/audit/evaluat
 
 Cloudflare serves over 20% of the internet. The organizations running on it — from startups to enterprises — now use Cloudflare as their security perimeter, not just a CDN. Zero Trust Access replaces VPNs. Workers replace origin servers. AI Gateway proxies LLM traffic.
 
-No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 36 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
+No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 38 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
 
 ---
 

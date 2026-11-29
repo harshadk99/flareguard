@@ -5,7 +5,7 @@ export function generateLanding() {
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>FlareGuard — Cloudflare Security Posture Management</title>
-<meta name="description" content="Open-source Cloudflare configuration auditor. 36 checks mapped to NIST SP 800-53, CIS Controls v8, NIST AI RMF and OWASP LLM Top 10. Runs as a Worker, no infrastructure required."/>
+<meta name="description" content="Open-source Cloudflare configuration auditor. 38 checks mapped to NIST SP 800-53, CIS Controls v8, NIST AI RMF and OWASP LLM Top 10, with SARIF and OSCAL output. Runs as a Worker, no infrastructure required."/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -166,7 +166,7 @@ footer a{color:var(--orange);text-decoration:none}
   </div>
 
   <div class="stats-bar">
-    <div class="stat-item"><div class="stat-num">36</div><div class="stat-label">Security checks</div></div>
+    <div class="stat-item"><div class="stat-num">38</div><div class="stat-label">Security checks</div></div>
     <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Categories</div></div>
     <div class="stat-item"><div class="stat-num">NIST</div><div class="stat-label">SP 800-53 Rev 5</div></div>
     <div class="stat-item"><div class="stat-num">CIS</div><div class="stat-label">Controls v8</div></div>
@@ -218,7 +218,7 @@ footer a{color:var(--orange);text-decoration:none}
         <div class="score-circle">68%</div>
         <div>
           <div style="font-weight:700;font-size:.95rem">example.com</div>
-          <div style="font-size:.75rem;color:var(--muted);margin-top:.1rem">Zone audit · 36 checks · NIST 800-53 · CIS v8 · NIST AI RMF · OWASP LLM</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:.1rem">Zone audit · 38 checks · NIST 800-53 · CIS v8 · NIST AI RMF · OWASP LLM</div>
         </div>
       </div>
       <div class="demo-stats">
@@ -294,7 +294,7 @@ footer a{color:var(--orange);text-decoration:none}
 <!-- CHECKS -->
 <section id="checks">
   <div class="section-label">Security baseline</div>
-  <div class="section-title">36 checks across 14 categories</div>
+  <div class="section-title">38 checks across 15 categories</div>
   <div class="section-sub">Every check maps to NIST SP 800-53 Rev 5 and/or CIS Controls v8. The baseline is a YAML file — adding a check requires no code.</div>
   <div class="checks-grid">
     <div class="check-category">
@@ -387,6 +387,13 @@ footer a{color:var(--orange);text-decoration:none}
       <h4>Content Security <span class="cat-count">1</span></h4>
       <ul class="check-list">
         <li><span class="sev sev-LOW">LOW</span>Hotlink Protection (CIS 9.3)</li>
+      </ul>
+    </div>
+    <div class="check-category">
+      <h4>Network Policy <span class="cat-count">2</span></h4>
+      <ul class="check-list">
+        <li><span class="sev sev-MEDIUM">MED</span>Zero Trust Gateway enforces flow (AC-4)</li>
+        <li><span class="sev sev-LOW">LOW</span>No stale Cloudflare Tunnels (CA-9)</li>
       </ul>
     </div>
     <div class="check-category">
@@ -483,7 +490,7 @@ footer a{color:var(--orange);text-decoration:none}
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-body">
-        <h4>Engine evaluates 36 checks in parallel</h4>
+        <h4>Engine evaluates 38 checks in parallel</h4>
         <p>The audit engine dispatches checks to typed evaluators — each making real Cloudflare API calls. Results are scored and enriched with NIST and CIS metadata in a single pass.</p>
       </div>
     </div>

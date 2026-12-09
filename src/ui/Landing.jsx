@@ -18,6 +18,7 @@ const CHECK_CATEGORIES = [
   ['Rate Limiting', [['MEDIUM', 'Rate limiting rules configured']]],
   ['Content Security', [['LOW', 'Hotlink Protection (CIS 9.3)']]],
   ['Network Policy', [['MEDIUM', 'Zero Trust Gateway enforces flow (AC-4)'], ['LOW', 'No stale Cloudflare Tunnels (CA-9)']]],
+  ['Account Security', [['HIGH', 'Two-factor authentication for all members'], ['MEDIUM', 'No stale or non-expiring account API tokens']]],
   ['Post-Quantum', [['LOW', 'Origin PQ key agreement enabled']]],
   ['AI Gateway', [['HIGH', 'Authenticated Gateway required'], ['MEDIUM', 'Guardrails enabled (prompt injection)'], ['MEDIUM', 'Data Loss Prevention (DLP) enabled'], ['MEDIUM', 'Rate limiting enforced'], ['LOW', 'Spend limits enforced'], ['LOW', 'Log collection enabled']]],
 ];
@@ -28,7 +29,7 @@ export function Landing() {
   return (
     <Document
       title="FlareGuard — Cloudflare Security Posture Management"
-      desc="Open-source Cloudflare configuration auditor. 39 checks mapped to NIST SP 800-53, CIS Controls v8, NIST AI RMF and OWASP LLM Top 10, with SARIF and OSCAL output. Runs as a Worker, no infrastructure required."
+      desc="Open-source Cloudflare configuration auditor. 41 checks mapped to NIST SP 800-53, CIS Controls v8, NIST AI RMF and OWASP LLM Top 10, with SARIF and OSCAL output. Runs as a Worker, no infrastructure required."
     >
       <TopBar />
 
@@ -37,7 +38,7 @@ export function Landing() {
           <span class="eyebrow">◈ Open source · Cloudflare CSPM</span>
           <h1>Audit your Cloudflare configuration,<br /><span class="grad-text">with the evidence to prove it.</span></h1>
           <p class="lede">
-            39 checks across your zone and account, each mapped to NIST SP 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10.
+            41 checks across your zone and account, each mapped to NIST SP 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10.
             Runs as a Worker or a one-line CLI. Tokens live in memory for a single request; nothing is stored.
           </p>
           <div class="cta-row">
@@ -51,7 +52,7 @@ export function Landing() {
           </div>
           <p class="note">Audits <b>configuration, not code</b>: the posture companion to source-code auditors.</p>
           <div class="trust">
-            <div class="t"><div class="n">39</div><div class="l">Security checks</div></div>
+            <div class="t"><div class="n">41</div><div class="l">Security checks</div></div>
             <div class="t"><div class="n">15</div><div class="l">Categories</div></div>
             <div class="t"><div class="n">4</div><div class="l">Frameworks</div></div>
             <div class="t"><div class="n">SARIF</div><div class="l">+ OSCAL output</div></div>
@@ -96,7 +97,7 @@ export function Landing() {
 
       <section id="checks">
         <div class="section-label">Security baseline</div>
-        <div class="section-title">39 checks across 15 categories</div>
+        <div class="section-title">41 checks across 16 categories</div>
         <div class="section-sub">Every check maps to NIST SP 800-53 Rev 5 and/or CIS Controls v8. The baseline is a YAML file; adding a check needs no code.</div>
         <div class="checks-grid">
           {CHECK_CATEGORIES.map(([name, items]) => (

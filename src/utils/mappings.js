@@ -19,6 +19,12 @@ export const FRAMEWORK_VERSIONS = {
 // ── NIST SP 800-53 Rev 5 ──────────────────────────────────────────────────────
 
 export const NIST_800_53 = {
+  'AC-2': {
+    title: 'Account Management',
+    family: 'Access Control',
+    description: 'Manage system accounts, including establishing, activating, modifying, reviewing, disabling, and removing accounts, and monitor the use of accounts.',
+    url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=AC-2',
+  },
   'AC-3': {
     title: 'Access Enforcement',
     family: 'Access Control',

@@ -12,7 +12,7 @@ function OAuthConnect({ id }) {
 
 export function Dashboard() {
   return (
-    <Document title="FlareGuard — Zone Audit" desc="Audit a Cloudflare zone against 39 security checks, scored and mapped to NIST, CIS, NIST AI RMF and OWASP LLM.">
+    <Document title="FlareGuard — Zone Audit" desc="Audit a Cloudflare zone against 41 security checks, scored and mapped to NIST, CIS, NIST AI RMF and OWASP LLM.">
       <TopBar variant="app" />
 
       <div class="wrap" style="padding-block:1.8rem 3rem">
@@ -29,7 +29,7 @@ export function Dashboard() {
           <div class="grid-2">
             <div class="card">
               <div class="card-title">Zone credentials</div>
-              <p class="intro">Audit a single Cloudflare zone against 39 security checks mapped to NIST 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10. Your token is used in memory for this request only, never stored, logged, or sent anywhere but Cloudflare's API.</p>
+              <p class="intro">Audit a single Cloudflare zone against 41 security checks mapped to NIST 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10. Your token is used in memory for this request only, never stored, logged, or sent anywhere but Cloudflare's API.</p>
               <div id="scan-alert" class="alert" hidden />
               <div class="form-group">
                 <label for="zone-id">Zone ID</label>

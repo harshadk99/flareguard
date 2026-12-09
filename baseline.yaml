@@ -435,3 +435,26 @@
   nist_controls: [CA-9, AC-3]
   dashboard_path: zero-trust/networks/tunnels
   remediation: Remove Cloudflare Tunnels that are inactive or down so every internal system connection to the edge is accounted for and authorized.
+
+# ── Account Security ──────────────────────────────────────────────────────────
+# Controls protecting the Cloudflare account itself — the blast radius above any
+# single zone. Account-scoped; need Account Settings Read + Account API Tokens
+# Read (not in the default OAuth consent, so they degrade to ERROR-with-hint
+# rather than a false FAIL when the token lacks the permission).
+- id: ACC-001
+  name: Two-factor authentication enabled for all account members
+  category: Account Security
+  service: account-security
+  severity: HIGH
+  nist_controls: [IA-2, AC-2]
+  dashboard_path: members
+  remediation: Require two-factor authentication for every account member (Manage Account > Members), and enforce it account-wide so a single phished password cannot take over the account.
+
+- id: ACC-002
+  name: No stale or non-expiring account API tokens
+  category: Account Security
+  service: account-security
+  severity: MEDIUM
+  nist_controls: [IA-5, AC-2]
+  dashboard_path: api-tokens
+  remediation: Give every account-owned API token an expiry and remove tokens unused for 90+ days (Manage Account > API Tokens) so a leaked long-lived credential cannot be used indefinitely.

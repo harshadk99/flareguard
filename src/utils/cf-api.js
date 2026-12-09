@@ -24,6 +24,8 @@ const PATH_PERMISSION_HINTS = [
   [/\/accounts\/[^/]+\/ai-gateway/, 'AI Gateway Read'],
   [/\/accounts\/[^/]+\/gateway\//, 'Zero Trust: Gateway Read'],
   [/\/accounts\/[^/]+\/cfd_tunnel/, 'Cloudflare Tunnel Read'],
+  [/\/accounts\/[^/]+\/members/, 'Account Settings Read'],
+  [/\/accounts\/[^/]+\/tokens/, 'Account API Tokens Read'],
   [/\/zones\?/, 'Zone Read'],
   [/\/zones\/[^/]+$/, 'Zone Read'],
 ];
@@ -249,5 +251,17 @@ export class CloudflareAPI {
   /** Cloudflare Tunnels (cloudflared) — internal system connections to the edge. */
   listTunnels(accountId) {
     return this.#get(`/accounts/${accountId}/cfd_tunnel?per_page=100`);
+  }
+
+  // ── Account security plane ──────────────────────────────────────────────────
+
+  /** Account members, each with status and user.two_factor_authentication_enabled. */
+  listAccountMembers(accountId) {
+    return this.#get(`/accounts/${accountId}/members?per_page=100`);
+  }
+
+  /** Account-owned API tokens, with status, expires_on, last_used_on, name, policies. */
+  listAccountTokens(accountId) {
+    return this.#get(`/accounts/${accountId}/tokens?per_page=100`);
   }
 }

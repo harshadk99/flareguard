@@ -80,6 +80,26 @@ describe('evaluateAIGateway', () => {
     assert.equal(ok.status, 'PASS');
   });
 
+  it('AI-GW-005 reads DLP enabled (absent or disabled FAIL, enabled PASS)', async () => {
+    const off = await evaluateAIGateway(check('AI-GW-005'), api([{ name: 'g1' }]), 'acc');
+    assert.equal(off.status, 'FAIL');
+    const disabled = await evaluateAIGateway(check('AI-GW-005'), api([{ name: 'g1', dlp: { enabled: false } }]), 'acc');
+    assert.equal(disabled.status, 'FAIL');
+    const on = await evaluateAIGateway(check('AI-GW-005'), api([{ name: 'g1', dlp: { enabled: true } }]), 'acc');
+    assert.equal(on.status, 'PASS');
+  });
+
+  it('AI-GW-006 requires spend_limits enabled with at least one active rule', async () => {
+    const off = await evaluateAIGateway(check('AI-GW-006'), api([{ name: 'g1' }]), 'acc');
+    assert.equal(off.status, 'FAIL');
+    const enabledNoRules = await evaluateAIGateway(check('AI-GW-006'),
+      api([{ name: 'g1', spend_limits: { enabled: true, rules: [] } }]), 'acc');
+    assert.equal(enabledNoRules.status, 'FAIL');
+    const ok = await evaluateAIGateway(check('AI-GW-006'),
+      api([{ name: 'g1', spend_limits: { enabled: true, rules: [{ limitType: 'cost', limit: 50, window: 86400 }] } }]), 'acc');
+    assert.equal(ok.status, 'PASS');
+  });
+
   it('surfaces an API error as ERROR, not a false FAIL', async () => {
     const boom = { listAIGateways: async () => { throw new Error('boom'); } };
     const f = await evaluateAIGateway(check('AI-GW-001'), boom, 'acc');

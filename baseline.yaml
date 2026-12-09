@@ -64,15 +64,14 @@
   nist_controls: [SI-3, SI-4]
   remediation: Enable Browser Integrity Check in Security > Settings.
 
-- id: CF-SEC-002
-  name: Security Level is Medium or higher
-  category: Security
-  service: zone-setting
-  setting: security_level
-  expect_one_of: [medium, high, under_attack]
-  severity: MEDIUM
-  nist_controls: [SC-7, SI-4]
-  remediation: Set Security Level to Medium or higher in Security > Settings.
+# CF-SEC-002 (Security Level >= Medium) removed 2026-12-09: Cloudflare automated
+# Security Level away (API deprecation notice 2025-03-17, "Security level and
+# Threat Score are now automated"). Threat score is always 0, the medium/high
+# levels no longer change protection, and `security_level` now only toggles
+# Under Attack mode (off / essentially_off / under_attack) — an emergency mode,
+# not a steady-state posture win. Scoring a zone against it was misleading, and
+# rewarding `under_attack` as "secure" was wrong. Revisit only if Cloudflare
+# reintroduces a real sensitivity control.
 
 - id: CF-SEC-003
   name: Email Obfuscation is enabled
@@ -379,17 +378,20 @@
 
 # ── Post-Quantum ──────────────────────────────────────────────────────────────
 # Cloudflare negotiates hybrid post-quantum key agreement (X25519MLKEM768)
-# automatically on the client->edge leg (nothing to configure). This covers the
-# configurable edge->origin leg: whether PQ key agreement is used to the origin.
+# automatically on the client->edge leg (nothing to configure). PQ to the ORIGIN
+# is now governed by Automatic Key Exchange (SSL/TLS > Overview), on by default
+# and PQ-preferred; the legacy origin_post_quantum_encryption setting is a no-op.
+# This check is therefore informational — PASS if the legacy setting still reads
+# preferred/supported, otherwise NA (never a FAIL). See post-quantum.js.
 - id: CF-PQC-001
-  name: Origin Post-Quantum Encryption is enabled
+  name: Origin Post-Quantum Encryption posture
   category: Post-Quantum
   service: post-quantum
   severity: LOW
   nist_controls: [SC-8, SC-13]
   cis_controls: ["3.10"]
   dashboard_path: ssl-tls/edge-certificates
-  remediation: Set Origin Post-Quantum Encryption to "preferred" or "supported" (SSL/TLS settings) so Cloudflare uses post-quantum key agreement to your origin, mitigating harvest-now-decrypt-later.
+  remediation: PQ key agreement to the origin is governed by Automatic Key Exchange (SSL/TLS > Overview), which is on by default. Informational check; no action needed in most cases.
 
 # ── Network Policy ────────────────────────────────────────────────────────────
 # The control slice a network policy plane enforces or evidences, from the OSCAL

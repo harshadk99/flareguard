@@ -4,6 +4,38 @@
  */
 import { pass, fail, warn, na, unevaluable } from '../finding.js';
 
+/**
+ * MFA auth_method (AMR) values Cloudflare Access can require in a policy.
+ * `pwd` is a single password factor and is intentionally excluded; every other
+ * value represents a second factor (security key, hardware key, OTP, PIN,
+ * biometric, etc.). Cloudflare's own "Require MFA" policy example uses the
+ * auth_method `swk` (security key), which the old `=== 'mfa'` check missed.
+ */
+const MFA_AUTH_METHODS = new Set([
+  'mfa', 'swk', 'hwk', 'otp', 'pin', 'sms', 'tel', 'kba', 'fido', 'mca', 'fpt',
+]);
+
+/** A policy enforces MFA when any Require rule demands a second-factor auth method. */
+function policyRequiresMFA(policies) {
+  return (policies ?? []).some(p =>
+    (p.require ?? []).some(r => {
+      const am = r.auth_method?.auth_method ?? (typeof r.auth_method === 'string' ? r.auth_method : null);
+      if (am && MFA_AUTH_METHODS.has(String(am).toLowerCase())) return true;
+      return r.mfa === true;
+    })
+  );
+}
+
+/**
+ * Independent MFA (Access-native, shipped 2026-04-15) is enforced on the
+ * application via `mfa_config`, not via a policy Require rule. Treat the app as
+ * MFA-protected when mfa_config is present and not disabled.
+ */
+function appHasIndependentMFA(app) {
+  const cfg = app?.mfa_config;
+  return !!cfg && cfg.mfa_disabled === false;
+}
+
 export async function evaluateAccess(check, api, _zoneId, accountId) {
   if (!accountId) {
     return na(check, 'Account ID is required for Zero Trust checks. Provide account_id in your request.');
@@ -32,13 +64,10 @@ async function checkMFA(check, api, accountId) {
 
   const appsWithoutMFA = [];
   apps.forEach((app, i) => {
+    if (appHasIndependentMFA(app)) return; // Access-native MFA enforced on the app
     const outcome = results[i];
-    if (outcome.status === 'rejected') return; // skip if policy fetch fails
-    const policies = outcome.value ?? [];
-    const hasMFA = policies.some(p =>
-      p.require?.some(r => r.auth_method?.auth_method === 'mfa' || r.mfa)
-    );
-    if (!hasMFA) appsWithoutMFA.push(app.name ?? app.id);
+    if (outcome.status === 'rejected') return; // policy fetch failed — can't prove absence
+    if (!policyRequiresMFA(outcome.value)) appsWithoutMFA.push(app.name ?? app.id);
   });
 
   if (appsWithoutMFA.length === 0) {

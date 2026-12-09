@@ -20,6 +20,7 @@ export async function evaluateAccountSecurity(check, api, accountId) {
     switch (check.id) {
       case 'ACC-001': return await evalMemberMFA(check, api, accountId);
       case 'ACC-002': return await evalTokenHygiene(check, api, accountId);
+      case 'ACC-003': return await evalTokenScope(check, api, accountId);
       default: return na(check, `Account security check ${check.id} not implemented.`);
     }
   } catch (err) {
@@ -78,5 +79,59 @@ async function evalTokenHygiene(check, api, accountId) {
   return fail(
     check,
     `${problems.length} of ${active.length} active account API token(s) are stale or non-expiring: ${problems.join('; ')}.`
+  );
+}
+
+// A resource key like "com.cloudflare.api.account.zone.<zoneId>" scopes a token to
+// one resource. A key ending in ".*" (all zones / all accounts) or a bare
+// whole-account resource grants far more than least privilege.
+function describeScope(key) {
+  if (/^com\.cloudflare\.api\.account\.zone\.\*$/.test(key)) return 'all zones';
+  if (/^com\.cloudflare\.api\.account\.\*$/.test(key)) return 'all accounts';
+  if (/^com\.cloudflare\.api\.account\.[0-9a-f]{32}$/.test(key)) return 'entire account';
+  if (key.endsWith('.*')) return 'wildcard resource';
+  return 'broad resource';
+}
+
+function broadScopes(policy) {
+  if (policy?.effect !== 'allow') return [];
+  const keys = Object.keys(policy.resources ?? {});
+  const broad = keys.filter(k =>
+    k.endsWith('.*') || /^com\.cloudflare\.api\.account\.[0-9a-f]{32}$/.test(k)
+  );
+  return [...new Set(broad.map(describeScope))];
+}
+
+function policyGrantsWrite(policy) {
+  return (policy?.permission_groups ?? []).some(pg => /\b(write|edit)\b/i.test(pg?.name ?? ''));
+}
+
+async function evalTokenScope(check, api, accountId) {
+  const tokens = await api.listAccountTokens(accountId);
+  const active = (tokens ?? []).filter(t => t.status === 'active');
+  if (active.length === 0) {
+    return na(check, 'No active account-owned API tokens to evaluate.');
+  }
+  const overbroad = [];
+  for (const t of active) {
+    const scopes = new Set();
+    let write = false;
+    for (const p of t.policies ?? []) {
+      const b = broadScopes(p);
+      if (b.length) {
+        b.forEach(s => scopes.add(s));
+        if (policyGrantsWrite(p)) write = true;
+      }
+    }
+    if (scopes.size) {
+      overbroad.push(`"${t.name ?? t.id}" (${[...scopes].join(', ')}${write ? ', write access' : ''})`);
+    }
+  }
+  if (overbroad.length === 0) {
+    return pass(check, `All ${active.length} active account API token(s) are scoped to specific resources.`);
+  }
+  return fail(
+    check,
+    `${overbroad.length} of ${active.length} active account API token(s) grant account-wide or wildcard scope: ${overbroad.join('; ')}.`
   );
 }

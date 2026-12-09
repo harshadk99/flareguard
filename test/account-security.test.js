@@ -83,6 +83,57 @@ describe('Account security — API token hygiene (ACC-002)', () => {
   });
 });
 
+describe('Account security — token scope / least privilege (ACC-003)', () => {
+  const scoped = { name: 'scoped', status: 'active', policies: [
+    { effect: 'allow', resources: { 'com.cloudflare.api.account.zone.22b1de5f1c0e4b3ea97bb1e963b06a43': '*' },
+      permission_groups: [{ name: 'DNS Read' }] },
+  ] };
+
+  it('PASSes when every active token is scoped to specific resources', async () => {
+    const f = await evaluateAccountSecurity(check('ACC-003', { severity: 'MEDIUM' }), api({ tokens: [scoped] }), 'acc');
+    assert.equal(f.status, 'PASS');
+  });
+
+  it('FAILs a token scoped to all zones (wildcard)', async () => {
+    const f = await evaluateAccountSecurity(check('ACC-003', { severity: 'MEDIUM' }), api({ tokens: [
+      { name: 'allzones', status: 'active', policies: [
+        { effect: 'allow', resources: { 'com.cloudflare.api.account.zone.*': '*' }, permission_groups: [{ name: 'Zone Read' }] },
+      ] },
+    ] }), 'acc');
+    assert.equal(f.status, 'FAIL');
+    assert.match(f.message, /all zones/);
+  });
+
+  it('FAILs a whole-account token and flags write access', async () => {
+    const f = await evaluateAccountSecurity(check('ACC-003', { severity: 'MEDIUM' }), api({ tokens: [
+      { name: 'superuser', status: 'active', policies: [
+        { effect: 'allow', resources: { 'com.cloudflare.api.account.9a7b1c2d3e4f5061728394a5b6c7d8e9': '*' },
+          permission_groups: [{ name: 'Account Settings Write' }] },
+      ] },
+    ] }), 'acc');
+    assert.equal(f.status, 'FAIL');
+    assert.match(f.message, /entire account/);
+    assert.match(f.message, /write access/);
+  });
+
+  it('ignores broad resources granted only by a deny policy', async () => {
+    const f = await evaluateAccountSecurity(check('ACC-003', { severity: 'MEDIUM' }), api({ tokens: [
+      { name: 'denybroad', status: 'active', policies: [
+        { effect: 'allow', resources: { 'com.cloudflare.api.account.zone.22b1de5f1c0e4b3ea97bb1e963b06a43': '*' }, permission_groups: [{ name: 'DNS Read' }] },
+        { effect: 'deny', resources: { 'com.cloudflare.api.account.zone.*': '*' }, permission_groups: [{ name: 'Zone Write' }] },
+      ] },
+    ] }), 'acc');
+    assert.equal(f.status, 'PASS');
+  });
+
+  it('is NA when there are no active tokens', async () => {
+    const f = await evaluateAccountSecurity(check('ACC-003', { severity: 'MEDIUM' }), api({ tokens: [
+      { name: 'dead', status: 'expired', policies: [] },
+    ] }), 'acc');
+    assert.equal(f.status, 'NA');
+  });
+});
+
 describe('Account security — robustness', () => {
   it('is NA without an account ID', async () => {
     const f = await evaluateAccountSecurity(check('ACC-001'), api({ members: [] }), null);

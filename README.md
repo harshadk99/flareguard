@@ -42,7 +42,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 
 ---
 
-## Security Baseline — 41 Checks Across 16 Categories
+## Security Baseline — 42 Checks Across 16 Categories
 
 | Category | Checks | Severity Range | Framework Coverage |
 |----------|--------|----------------|--------------------|
@@ -61,7 +61,7 @@ FlareGuard runs as a Cloudflare Worker — the same serverless runtime it audits
 | AI Gateway | 6 | HIGH → LOW | NIST AI RMF, OWASP LLM, NIST SI-4, SC-5, SC-7 |
 | Post-Quantum | 1 | LOW | NIST SC-8, SC-13, CIS 3.10 |
 | Network Policy | 2 | MEDIUM → LOW | NIST AC-4, SC-7, CA-9 |
-| Account Security | 2 | HIGH → MEDIUM | NIST IA-2, IA-5, AC-2 |
+| Account Security | 3 | HIGH → MEDIUM | NIST IA-2, IA-5, AC-2, AC-6 |
 
 Selected checks:
 
@@ -98,7 +98,7 @@ POST /api/audit/zone
          │
          ├── Audit Engine
          │       │
-         │       ├── baseline.yaml  ← 41 checks, declarative YAML
+         │       ├── baseline.yaml  ← 42 checks, declarative YAML
          │       ├── Dispatcher     ← routes check.service → evaluator
          │       │
          │       ├── zone-setting   (SSL, TLS, HSTS, HTTP/2+3, mTLS, IPv6...)
@@ -131,7 +131,7 @@ POST /api/audit/zone
 
 ```
 flareguard/
-├── baseline.yaml                   # 41 security checks — the only file you edit to add checks
+├── baseline.yaml                   # 42 security checks — the only file you edit to add checks
 ├── mappings/
 │   ├── index.yaml                  # declares active framework version per framework
 │   ├── nist-800-53-r5.yaml         # NIST SP 800-53 Rev 5 — source of truth for 24 controls
@@ -454,7 +454,7 @@ For checks that require custom API calls, add an evaluator in `src/audit/evaluat
 
 Cloudflare serves over 20% of the internet. The organizations running on it — from startups to enterprises — now use Cloudflare as their security perimeter, not just a CDN. Zero Trust Access replaces VPNs. Workers replace origin servers. AI Gateway proxies LLM traffic.
 
-No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 41 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
+No compliance framework auditor, no CSPM vendor, and no existing open-source tool has kept pace with this shift. FlareGuard is an attempt to close that gap — starting with the 42 controls that matter most, mapped to the frameworks that enterprises actually use for compliance evidence.
 
 ---
 

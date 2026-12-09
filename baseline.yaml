@@ -458,3 +458,12 @@
   nist_controls: [IA-5, AC-2]
   dashboard_path: api-tokens
   remediation: Give every account-owned API token an expiry and remove tokens unused for 90+ days (Manage Account > API Tokens) so a leaked long-lived credential cannot be used indefinitely.
+
+- id: ACC-003
+  name: No account API tokens with account-wide or wildcard scope
+  category: Account Security
+  service: account-security
+  severity: MEDIUM
+  nist_controls: [AC-6, IA-5]
+  dashboard_path: api-tokens
+  remediation: Scope each account-owned API token to the specific zones and resources it needs instead of all zones, the entire account, or a wildcard (Manage Account > API Tokens). Least privilege limits the blast radius if the token leaks, especially for tokens with write access.

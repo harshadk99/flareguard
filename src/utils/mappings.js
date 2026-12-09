@@ -37,6 +37,12 @@ export const NIST_800_53 = {
     description: 'Enforce approved authorizations for controlling the flow of information within the system and between connected systems based on organizational information flow control policies.',
     url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=AC-4',
   },
+  'AC-6': {
+    title: 'Least Privilege',
+    family: 'Access Control',
+    description: 'Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.',
+    url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=AC-6',
+  },
   'CA-9': {
     title: 'Internal System Connections',
     family: 'Assessment, Authorization, and Monitoring',

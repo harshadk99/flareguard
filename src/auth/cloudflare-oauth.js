@@ -52,6 +52,13 @@ export const FLAREGUARD_SCOPES = {
     'workers-scripts.content_read',  // Workers "Content Read" — script settings/bindings (secret-env check)
     'workers-routes.read',           // Workers Routes Read — zone route → script mapping
     'account-logs.read',             // Logs Read (account) — account Logpush
+    // NOTE: the account-security checks (member 2FA, API-token hygiene) need
+    // Account Settings Read + Account API Tokens Read. These are intentionally
+    // NOT requested here — they are sensitive account-management scopes that
+    // Cloudflare's consent picker does not reliably expose to a self-managed
+    // client, so requesting them can break the whole authorize call (same reason
+    // as zone logs.read above). Those checks degrade to ERROR-with-hint under
+    // OAuth; a pasted token carrying the two permissions evaluates them fully.
   ],
 };
 

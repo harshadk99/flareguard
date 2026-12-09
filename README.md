@@ -283,6 +283,24 @@ npx @harshad99/flareguard audit --zone <zone-id> --oscal flareguard-oscal.json
 
 Only assessed controls appear: `PASS` → `satisfied`, `FAIL`/`WARNING` → `not-satisfied`; `NA` and `ERROR` are excluded (a control that could not be evaluated must not read as either satisfied or failed). This is the config-posture complement to the continuous-assurance argument that automation alone is not proof — the record is kept per control, over time.
 
+#### Continuous assurance (evidence over time)
+
+A single SAR is a point-in-time snapshot. Continuous assurance is about keeping that evidence *over time* — and about the fact that **a missed scan leaves no record of its own**, so a gap in the trail is itself a finding.
+
+Run the audit on a schedule (the GitHub Action above, cron + `npx`, anything) with `--evidence-dir` to append a timestamped OSCAL snapshot each run:
+
+```bash
+npx @harshad99/flareguard audit --zone <zone-id> --evidence-dir ./evidence
+```
+
+Then check the trail's continuity — gaps, staleness, and per-control regressions:
+
+```bash
+npx @harshad99/flareguard assurance --evidence-dir ./evidence --expect-every 1d
+```
+
+`--expect-every <dur>` (e.g. `24h`, `1d`, `1w`) sets the cadence you expect, which turns missed scans into explicit findings: a span longer than 1.5× the cadence is a **coverage gap**, and a latest snapshot older than that is a **stale** trail. The command also reports **regressions** — any control that was `satisfied` earlier and `not-satisfied` later. It exits non-zero when the trail is broken (gap or stale), so you can gate on continuity in CI, separately from audit-time `--fail-on` / `--min-score`. Keep `./evidence` in a repo, an artifact store, or an R2 bucket; the snapshots are immutable, portable OSCAL, readable by any OSCAL-native tool.
+
 ### 2. Deploy your own (stateless, zero config)
 
 One click — deploys FlareGuard as a Worker in **your** Cloudflare account, no setup:

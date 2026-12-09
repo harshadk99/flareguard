@@ -11,12 +11,13 @@
  * report prints to your terminal (IDs are shown only as one-way hashes).
  */
 import { parseArgs } from 'node:util';
-import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { runZoneAudit, runAccountAudit } from '../src/audit/engine.js';
 import { toSarif } from '../src/output/sarif.js';
 import { toOscal } from '../src/output/oscal.js';
+import { analyzeTrail, extractSnapshot, parseDuration } from '../src/assurance/trail.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SEV_RANK = { INFO: 0, LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
@@ -32,12 +33,13 @@ const HELP = () => `flareguard ${version()} — Cloudflare control-plane securit
 USAGE
   flareguard audit --zone <zone-id> [--account <account-id>] [options]
   flareguard audit --account <account-id> [options]      # every zone in the account
+  flareguard assurance --evidence-dir <dir> [--expect-every <dur>] [--json]
 
 AUTH
   CLOUDFLARE_API_TOKEN   API token with read access (required; or --token)
   CLOUDFLARE_ACCOUNT_ID  default account (optional; or --account)
 
-OPTIONS
+AUDIT OPTIONS
   --zone <id>        Zone to audit
   --account <id>     Account id. With --zone it also runs Zero Trust + Worker checks.
                      Without --zone it audits every zone in the account.
@@ -45,13 +47,23 @@ OPTIONS
   --json             Print the raw JSON report instead of the summary
   --sarif <file>     Also write a SARIF 2.1.0 report to <file> (for GitHub code scanning)
   --oscal <file>     Also write an OSCAL 1.1.2 assessment-results (SAR) to <file>
+  --evidence-dir <dir>  Append this run's OSCAL SAR to <dir> as a timestamped
+                     snapshot, building an evidence trail for the assurance command
   --fail-on <sev>    Exit 1 if any open finding is >= sev: low|medium|high|critical
   --min-score <n>    Exit 1 if the score is below n (0-100)
+
+ASSURANCE OPTIONS (continuous OSCAL evidence over time)
+  --evidence-dir <dir>  Directory of OSCAL snapshots written by --evidence-dir
+  --expect-every <dur>  Expected scan cadence (e.g. 24h, 1d, 1w); enables
+                     missed-scan / staleness detection. A missed scan is a gap
+                     in the trail — evidence of its own absence.
+  --json             Print the raw continuity summary as JSON
+
   -h, --help         Show this help
   -v, --version      Show version
 
 EXIT CODES
-  0  ok (and any gate passed)   1  gate failed   2  usage / auth / runtime error`;
+  0  ok (and any gate passed)   1  gate failed / trail broken   2  usage / auth / runtime error`;
 
 // ── pure helpers (exported for tests) ────────────────────────────────────────
 export function openAtOrAbove(findings, minSev) {
@@ -126,6 +138,71 @@ function formatAccount(report) {
   return out.join('\n');
 }
 
+// ── assurance (continuous OSCAL evidence over time) ──────────────────────────
+function humanDuration(ms) {
+  if (ms == null) return 'n/a';
+  const d = ms / 8.64e7;
+  if (d >= 1) return `${d.toFixed(d >= 10 ? 0 : 1)}d`;
+  const h = ms / 3.6e6;
+  if (h >= 1) return `${h.toFixed(h >= 10 ? 0 : 1)}h`;
+  return `${Math.round(ms / 6e4)}m`;
+}
+
+/** Read every OSCAL SAR snapshot in a directory into normalized snapshots. */
+export function readTrail(dir) {
+  const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
+  const snapshots = [];
+  for (const f of files) {
+    let doc;
+    try { doc = JSON.parse(readFileSync(join(dir, f), 'utf8')); }
+    catch { continue; } // skip unreadable / non-JSON files
+    if (doc?.['assessment-results']) snapshots.push(extractSnapshot(doc));
+  }
+  return snapshots;
+}
+
+function formatAssurance(s) {
+  const out = ['', `${bold('FlareGuard')} ${dim('·')} ${bold('continuous assurance')}`];
+  out.push(dim(`${s.snapshots} snapshot(s)` + (s.first ? ` · ${s.first.slice(0, 10)} → ${s.last.slice(0, 10)}` : '')));
+  if (s.expected_cadence_ms) {
+    if (s.gaps.length === 0 && !s.stale) out.push(grn(`  ✓ no coverage gaps (expected every ${humanDuration(s.expected_cadence_ms)})`));
+    for (const g of s.gaps) {
+      out.push(red(`  ✗ gap: no evidence for ${humanDuration(g.gap_ms)} (${g.missed} missed) `) + dim(`${g.from.slice(0, 19)} → ${g.to.slice(0, 19)}`));
+    }
+    if (s.stale) out.push(red(`  ✗ stale: latest evidence is ${humanDuration(s.stale_for_ms)} old`));
+  } else {
+    out.push(dim('  (pass --expect-every <dur> to detect missed scans)'));
+  }
+  const controls = Object.entries(s.controls);
+  const notSat = controls.filter(([, c]) => c.latest === 'not-satisfied');
+  out.push('', dim(`${controls.length} control(s) with evidence · ${controls.length - notSat.length} satisfied · ${notSat.length} not-satisfied`));
+  if (s.regressions.length) {
+    out.push(yel(`  ! ${s.regressions.length} regressed (satisfied earlier, not-satisfied later): ${s.regressions.join(', ')}`));
+  }
+  out.push('', s.ok ? grn('  ✓ evidence trail is continuous') : red('  ✗ evidence trail is broken (gap or stale)'));
+  return out.join('\n');
+}
+
+function runAssurance(v) {
+  const dir = v['evidence-dir'];
+  if (!dir) { process.stderr.write(red('error: assurance requires --evidence-dir <dir>') + '\n'); return 2; }
+
+  let snapshots;
+  try { snapshots = readTrail(dir); }
+  catch (err) { process.stderr.write(red(`error: could not read evidence dir ${dir}: ${err.message}`) + '\n'); return 2; }
+  if (snapshots.length === 0) { process.stderr.write(red(`error: no OSCAL snapshots found in ${dir}`) + '\n'); return 2; }
+
+  let expectEveryMs = null;
+  if (v['expect-every'] != null) {
+    expectEveryMs = parseDuration(v['expect-every']);
+    if (expectEveryMs == null) { process.stderr.write(red('error: --expect-every must look like 24h, 1d, 1w, or 30m') + '\n'); return 2; }
+  }
+
+  const summary = analyzeTrail(snapshots, { expectEveryMs });
+  process.stdout.write((v.json ? JSON.stringify(summary, null, 2) : formatAssurance(summary)) + '\n');
+  return summary.ok ? 0 : 1;
+}
+
 // ── main ──────────────────────────────────────────────────────────────────────
 export async function main(argv) {
   let parsed;
@@ -140,6 +217,8 @@ export async function main(argv) {
         json: { type: 'boolean', default: false },
         sarif: { type: 'string' },
         oscal: { type: 'string' },
+        'evidence-dir': { type: 'string' },
+        'expect-every': { type: 'string' },
         'fail-on': { type: 'string' },
         'min-score': { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
@@ -155,6 +234,7 @@ export async function main(argv) {
   if (v.version) { process.stdout.write(version() + '\n'); return 0; }
   const cmd = positionals[0] || 'audit';
   if (v.help || cmd === 'help') { process.stdout.write(HELP() + '\n'); return 0; }
+  if (cmd === 'assurance') return runAssurance(v);
   if (cmd !== 'audit') { process.stderr.write(red(`unknown command: ${cmd}`) + '\n\n' + HELP() + '\n'); return 2; }
 
   const token = v.token || process.env.CLOUDFLARE_API_TOKEN;
@@ -195,6 +275,21 @@ export async function main(argv) {
       if (!v.json) process.stderr.write(dim(`OSCAL assessment-results written to ${v.oscal}`) + '\n');
     } catch (err) {
       process.stderr.write(red(`error: could not write OSCAL to ${v.oscal}: ${err.message}`) + '\n');
+      return 2;
+    }
+  }
+
+  if (v['evidence-dir']) {
+    try {
+      const ts = report.timestamp || new Date().toISOString();
+      const file = join(v['evidence-dir'], `flareguard-oscal-${ts.replace(/[:.]/g, '-')}.json`);
+      mkdirSync(v['evidence-dir'], { recursive: true });
+      // Pin the SAR's internal timestamp to the audit time (not export time) so
+      // the assurance analyzer, which reads results[0].start, sees true cadence.
+      writeFileSync(file, JSON.stringify(toOscal(report, { version: version(), timestamp: ts }), null, 2));
+      if (!v.json) process.stderr.write(dim(`OSCAL evidence snapshot appended to ${file}`) + '\n');
+    } catch (err) {
+      process.stderr.write(red(`error: could not write evidence snapshot to ${v['evidence-dir']}: ${err.message}`) + '\n');
       return 2;
     }
   }

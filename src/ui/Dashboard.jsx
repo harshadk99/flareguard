@@ -38,7 +38,7 @@ export function Dashboard() {
               <div class="form-group">
                 <label for="api-token">API Token</label>
                 <input type="password" id="api-token" placeholder="Read-only Cloudflare API token" autocomplete="off" />
-                <p class="hint">Read-only token. Zone checks need: Zone, Zone Settings, DNS, Firewall Services (WAF), Bot Management, Page Shield, Logs. Adding an Account ID also needs: Access, Workers Scripts, Account Logs, AI Gateway.</p>
+                <p class="hint">Read-only token. Zone checks need: Zone, Zone Settings, DNS, Firewall Services (WAF), Bot Management, Page Shield, Logs. Adding an Account ID also needs: Access, Workers Scripts, Account Logs, AI Gateway, Account Settings, Account API Tokens.</p>
               </div>
               <div class="form-group">
                 <label for="account-id">Account ID <span style="font-weight:400;color:var(--muted)">(optional — Zero Trust, Workers, Logpush, AI Gateway)</span></label>

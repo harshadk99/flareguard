@@ -2,17 +2,17 @@ import { Document, TopBar, Footer } from './components/Shell.jsx';
 
 function OAuthConnect({ id }) {
   return (
-    <div id={id} hidden style="margin-bottom:1rem">
+    <div id={id} hidden style="margin-top:1rem">
+      <div class="divider-or"><span />OR CONNECT WITH CLOUDFLARE<span /></div>
       <a class="btn btn-ghost" href="/auth/cf/start" style="text-decoration:none">⚡ Connect Cloudflare</a>
-      <p class="hint">Grant read-only access through Cloudflare, with no token to copy or paste. You choose the account on Cloudflare's screen and can revoke access anytime.</p>
-      <div class="divider-or"><span />OR PASTE A TOKEN<span /></div>
+      <p class="hint">Grant read-only access through Cloudflare's OAuth screen, with no token to copy or paste. FlareGuard appears there as a third-party app you are authorizing, so Cloudflare notes it has not verified a domain — that is expected. You choose the account and can revoke access anytime. Prefer the scoped token above if you want to control the exact permissions yourself.</p>
     </div>
   );
 }
 
 export function Dashboard() {
   return (
-    <Document title="FlareGuard — Zone Audit" desc="Audit a Cloudflare zone against 38 security checks, scored and mapped to NIST, CIS, NIST AI RMF and OWASP LLM.">
+    <Document title="FlareGuard — Zone Audit" desc="Audit a Cloudflare zone against 37 security checks, scored and mapped to NIST, CIS, NIST AI RMF and OWASP LLM.">
       <TopBar variant="app" />
 
       <div class="wrap" style="padding-block:1.8rem 3rem">
@@ -29,9 +29,8 @@ export function Dashboard() {
           <div class="grid-2">
             <div class="card">
               <div class="card-title">Zone credentials</div>
-              <p class="intro">Audit a single Cloudflare zone against 38 security checks mapped to NIST 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10. Your token is used in memory for this request only, never stored, logged, or sent anywhere but Cloudflare's API.</p>
+              <p class="intro">Audit a single Cloudflare zone against 37 security checks mapped to NIST 800-53, CIS v8, NIST AI RMF and OWASP LLM Top 10. Your token is used in memory for this request only, never stored, logged, or sent anywhere but Cloudflare's API.</p>
               <div id="scan-alert" class="alert" hidden />
-              <OAuthConnect id="oauth-connect" />
               <div class="form-group">
                 <label for="zone-id">Zone ID</label>
                 <input type="text" id="zone-id" class="id-input" placeholder="32-character zone ID" autocomplete="off" spellcheck="false" />
@@ -45,6 +44,7 @@ export function Dashboard() {
                 <label for="account-id">Account ID <span style="font-weight:400;color:var(--muted)">(optional — Zero Trust, Workers, Logpush, AI Gateway)</span></label>
                 <input type="text" id="account-id" class="id-input" placeholder="32-character account ID" autocomplete="off" spellcheck="false" />
               </div>
+              <OAuthConnect id="oauth-connect" />
               <div class="btn-row">
                 <button class="btn btn-ghost" id="btn-test" type="button">Test Connection</button>
                 <button class="btn btn-primary" id="btn-audit" type="button">Run Audit →</button>
@@ -72,7 +72,6 @@ export function Dashboard() {
             <p class="intro">Scans all zones in your account and returns a ranked risk summary, worst zones first.</p>
             <p id="account-mode-note" class="hint" style="margin-bottom:1rem" />
             <div id="account-alert" class="alert" hidden />
-            <OAuthConnect id="oauth-connect-account" />
             <div class="form-group">
               <label for="acc-account-id">Account ID</label>
               <input type="text" id="acc-account-id" class="id-input" placeholder="32-character account ID" autocomplete="off" spellcheck="false" />
@@ -82,6 +81,7 @@ export function Dashboard() {
               <input type="password" id="acc-api-token" placeholder="Read-only Cloudflare API token" autocomplete="off" />
               <p class="hint">Read-only token. Needs Zone (all zones) + Account, plus the per-zone read scopes from the Zone Audit tab.</p>
             </div>
+            <OAuthConnect id="oauth-connect-account" />
             <div class="btn-row"><button class="btn btn-primary" id="btn-account-scan" type="button">Scan All Zones →</button></div>
             <div class="spinner" id="account-spinner" />
             <div id="account-results" style="margin-top:1.25rem" />

@@ -53,7 +53,7 @@ export function Landing() {
           <p class="note">Audits <b>configuration, not code</b>: the posture companion to source-code auditors.</p>
           <div class="trust">
             <div class="t"><div class="n">42</div><div class="l">Security checks</div></div>
-            <div class="t"><div class="n">15</div><div class="l">Categories</div></div>
+            <div class="t"><div class="n">{CHECK_CATEGORIES.length}</div><div class="l">Categories</div></div>
             <div class="t"><div class="n">4</div><div class="l">Frameworks</div></div>
             <div class="t"><div class="n">SARIF</div><div class="l">+ OSCAL output</div></div>
           </div>

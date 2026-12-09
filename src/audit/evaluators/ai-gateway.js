@@ -32,6 +32,8 @@ export async function evaluateAIGateway(check, api, accountId) {
     case 'AI-GW-002': return assess(check, gateways, gwGuardrails, 'Guardrails');
     case 'AI-GW-003': return assess(check, gateways, gwRateLimited, 'Rate limiting');
     case 'AI-GW-004': return assess(check, gateways, gwLogging, 'Log collection');
+    case 'AI-GW-005': return assess(check, gateways, gwDLP, 'Data Loss Prevention (DLP)');
+    case 'AI-GW-006': return assess(check, gateways, gwSpendLimited, 'Spend limits');
     default: return na(check, `AI Gateway check ${check.id} not implemented.`);
   }
 }
@@ -66,6 +68,24 @@ function gwGuardrails(g) {
   if (gr == null) return false;
   const active = sec => !!sec && Object.values(sec).some(v => v === 'BLOCK' || v === 'FLAG');
   return active(gr.prompt) || active(gr.response);
+}
+
+function gwDLP(g) {
+  // Data Loss Prevention screens prompts/responses for sensitive data. Cloudflare
+  // omits `dlp` (or sets enabled:false) when it is not configured, so an
+  // absent/null value is a definite "off" (FAIL), same handling as guardrails.
+  const d = g.dlp;
+  if (d == null) return false;
+  return d.enabled === true;
+}
+
+function gwSpendLimited(g) {
+  // spend_limits: { enabled, rules[] }. Enabled with at least one active rule
+  // caps cumulative inference cost (denial-of-wallet / runaway spend). Absent or
+  // disabled = off (FAIL).
+  const sl = g.spend_limits;
+  if (sl == null) return false;
+  return sl.enabled === true && Array.isArray(sl.rules) && sl.rules.some(r => r.enabled !== false);
 }
 
 /**

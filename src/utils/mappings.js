@@ -25,6 +25,18 @@ export const NIST_800_53 = {
     description: 'Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies.',
     url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=AC-3',
   },
+  'AC-4': {
+    title: 'Information Flow Enforcement',
+    family: 'Access Control',
+    description: 'Enforce approved authorizations for controlling the flow of information within the system and between connected systems based on organizational information flow control policies.',
+    url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=AC-4',
+  },
+  'CA-9': {
+    title: 'Internal System Connections',
+    family: 'Assessment, Authorization, and Monitoring',
+    description: 'Authorize internal connections of system components or classes of components to the system, and document the interface characteristics, security requirements, and the nature of the information communicated for each connection.',
+    url: 'https://csrc.nist.gov/Projects/risk-management/sp800-53-controls/release-search#!/controls?version=5.1&search=CA-9',
+  },
   'AU-2': {
     title: 'Event Logging',
     family: 'Audit and Accountability',

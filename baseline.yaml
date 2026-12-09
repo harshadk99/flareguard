@@ -376,6 +376,28 @@
   dashboard_path: ai/ai-gateway
   remediation: Keep log collection enabled so inferences are recorded for monitoring, abuse detection, and incident response.
 
+- id: AI-GW-005
+  name: AI Gateways enable Data Loss Prevention (DLP)
+  category: AI Gateway
+  service: ai-gateway
+  severity: MEDIUM
+  nist_controls: [SI-4, SC-7]
+  nist_ai_rmf: [MEASURE-2.7, MANAGE-2.1]
+  owasp_llm: [LLM02]
+  dashboard_path: ai/ai-gateway
+  remediation: Enable DLP (Settings > DLP) with at least one active policy so prompts and responses are screened for sensitive data (PII, secrets) before they reach a provider or the caller.
+
+- id: AI-GW-006
+  name: AI Gateways enforce spend limits
+  category: AI Gateway
+  service: ai-gateway
+  severity: LOW
+  nist_controls: [SC-5]
+  nist_ai_rmf: [MANAGE-2.1]
+  owasp_llm: [LLM10]
+  dashboard_path: ai/ai-gateway
+  remediation: Configure at least one spend limit rule (Settings > Spend limits) so cumulative inference cost is capped, protecting against denial-of-wallet and runaway spend.
+
 # ── Post-Quantum ──────────────────────────────────────────────────────────────
 # Cloudflare negotiates hybrid post-quantum key agreement (X25519MLKEM768)
 # automatically on the client->edge leg (nothing to configure). PQ to the ORIGIN

@@ -65,11 +65,28 @@ export async function setReportKey(env, auditId, r2Key) {
 /** Look up history by hashed zone ID. */
 export async function getAuditHistory(env, zoneIdHash, limit = 20) {
   if (!hasDB(env)) return [];
+  // report_r2_key is intentionally NOT selected: the R2 object key is never
+  // returned to a client. Reports are served only through the authorized
+  // /api/report endpoint, which resolves the key server-side (getAuditMeta).
   const { results } = await env.DB.prepare(`
-    SELECT id, scan_type, score, total_checks, passed, failed, warnings, created_at, completed_at, report_r2_key
+    SELECT id, scan_type, score, total_checks, passed, failed, warnings, created_at, completed_at
     FROM audits WHERE zone_id_hash = ? ORDER BY created_at DESC LIMIT ?
   `).bind(zoneIdHash, limit).all();
   return results;
+}
+
+/**
+ * Server-side only: resolve an audit's zone binding and stored report key.
+ * Used by the authorized read-back endpoints to confirm an audit belongs to
+ * the zone the caller proved access to, and to locate its R2 report. The
+ * report_r2_key returned here never leaves the Worker.
+ */
+export async function getAuditMeta(env, auditId) {
+  if (!hasDB(env)) return null;
+  const row = await env.DB.prepare(
+    `SELECT zone_id_hash, account_id_hash, report_r2_key FROM audits WHERE id = ?`
+  ).bind(auditId).first();
+  return row ?? null;
 }
 
 export async function getFindings(env, auditId) {

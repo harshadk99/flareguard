@@ -6,7 +6,7 @@
 - **Storage Model**: Stateless by default. Optional persistent storage (D1/KV/R2/Queue) activates only when bindings are present in `wrangler.toml`. All storage bindings are commented out by default.
 - **Privacy Guarantees** (enforced in `src/api/routes.js` and `src/db/index.js`):
   - API tokens are **NEVER** stored, logged, or passed to any storage function.
-  - Raw Zone IDs and Account IDs are **NEVER** stored — only a 16-char SHA-256 hash is persisted as a lookup key.
+  - Raw Zone IDs and Account IDs are **NEVER** stored — only a 32-char (truncated SHA-256) hash is persisted as a lookup key.
   - All DB/KV/R2 calls are guarded: `if (hasDB(env))` / `if (env.CACHE)` / `if (env.REPORTS)`.
 - **Compliance Mapping**: Map all new AI-Gateway and Workers AI findings to NIST AI Risk Management Framework (AI RMF) or OWASP Top 10 for LLMs controls.
 

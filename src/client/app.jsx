@@ -186,9 +186,11 @@ function initDashboard() {
   // history
   $('btn-history').addEventListener('click', async () => {
     const z = $('hist-zone-id').value.trim(); if (!z) return;
+    const token = $('api-token').value.trim();
+    if (!token) return renderInto('history-content', <p class="hint">Enter your Cloudflare API token in the Zone Audit tab first — history is only returned for a zone your token can access.</p>);
     $('history-content').innerHTML = '<div class="spinner" style="display:block"></div>';
     try {
-      const data = await (await fetch('/api/history/' + z)).json();
+      const data = await (await fetch('/api/history/' + z, { headers: { Authorization: 'Bearer ' + token } })).json();
       if (data.error) return renderInto('history-content', <p class="c-fail">{data.error}</p>);
       if (!data.history?.length) return renderInto('history-content', <p class="hint">No audit history found. Run a zone audit first — history requires D1 storage.</p>);
       renderInto('history-content', <HistoryTable rows={data.history} />);
@@ -198,9 +200,11 @@ function initDashboard() {
   // drift
   $('btn-drift').addEventListener('click', async () => {
     const z = $('drift-zone-id').value.trim(); if (!z) return;
+    const token = $('api-token').value.trim();
+    if (!token) return renderInto('drift-content', <p class="hint">Enter your Cloudflare API token in the Zone Audit tab first — drift is only returned for a zone your token can access.</p>);
     $('drift-content').innerHTML = '<div class="spinner" style="display:block"></div>';
     try {
-      const data = await (await fetch('/api/drift/' + z)).json();
+      const data = await (await fetch('/api/drift/' + z, { headers: { Authorization: 'Bearer ' + token } })).json();
       if (data.error) return renderInto('drift-content', <p class="c-fail">{data.error}</p>);
       if (!data.changes?.length) return renderInto('drift-content', <div class="alert alert-success">✓ No drift — configuration is unchanged between the two most recent audits.</div>);
       renderInto('drift-content', <Drift changes={data.changes} />);

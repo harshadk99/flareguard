@@ -8,7 +8,7 @@
  *     The audit still runs and returns results — storage is purely opt-in.
  */
 import { runZoneAudit, runAccountAudit } from '../audit/engine.js';
-import { saveAudit, setReportKey, getAuditHistory, getFindings, getDrift, hasDB } from '../db/index.js';
+import { saveAudit, setReportKey, getAuditHistory, getFindings, getDrift, getAuditMeta, hasDB } from '../db/index.js';
 import { ReportStorage } from '../storage/index.js';
 import { Cache } from '../cache/index.js';
 import { enqueueZoneScan } from '../queue/index.js';
@@ -27,7 +27,34 @@ const ACCOUNT_ID_RE = /^[a-f0-9]{32}$/i;
 // This is only an early UX guard — real validity is proven by the live API call.
 const TOKEN_RE      = /^[a-zA-Z0-9._~:+/=\-]{20,8192}$/;
 const AUDIT_ID_RE   = /^[a-zA-Z0-9_\-]{1,64}$/;   // D1 row IDs are short opaque strings
-const REPORT_KEY_RE = /^[a-zA-Z0-9_\-/]{1,256}$/; // R2 key: alphanumeric + safe chars
+
+/**
+ * Proof-of-access for the stored read-back endpoints.
+ *
+ * Stored audits are addressable only by a zone identifier, so a reader must
+ * prove current access to that zone the same way a writer does: by presenting
+ * a Cloudflare API token (Authorization: Bearer <token>) that the live
+ * Cloudflare API accepts for the zone (getZone). Writes already gate on this
+ * (runZoneAudit -> getZone); this makes reads symmetric. Without it, anyone
+ * who knows a zone_id (not a secret) could read another party's stored posture.
+ *
+ * Returns null when the caller is authorized, or a Response to return otherwise.
+ */
+async function authorizeZoneRead(request, zoneId) {
+  const auth = (request.headers.get('Authorization') || '').trim();
+  const m = /^Bearer\s+(.+)$/i.exec(auth);
+  const token = m ? m[1].trim() : '';
+  if (!TOKEN_RE.test(token)) {
+    return err('A Cloudflare API token with access to this zone is required. Send it as an "Authorization: Bearer <token>" header.', 401);
+  }
+  const { CloudflareAPI } = await import('../utils/cf-api.js');
+  try {
+    await new CloudflareAPI(token).getZone(zoneId);
+    return null; // token is valid and currently has access to this zone
+  } catch {
+    return err('Not authorized for this zone, or the zone does not exist.', 403);
+  }
+}
 
 async function parseBodyWithSizeGuard(request) {
   const ct = request.headers.get('content-length');
@@ -170,12 +197,17 @@ export async function handleTestConnection(request, env) {
 }
 
 /**
- * GET /api/history/:zoneId
- * Hashes the zone_id before querying — never looks up by raw ID.
+ * GET /api/history/:zoneId   (Authorization: Bearer <cf_token> required)
+ * Hashes the zone_id before querying — never looks up by raw ID. The caller
+ * must prove access to the zone with a Cloudflare token before any stored
+ * audit data is returned.
  */
-export async function handleHistory(zoneId, env) {
+export async function handleHistory(zoneId, request, env) {
   if (!ZONE_ID_RE.test(zoneId)) return err('Invalid zone_id.');
   if (!hasDB(env)) return json({ zone_id: '[hashed]', history: [], storage_enabled: false, message: 'Storage not enabled. Add D1 binding to activate audit history.' });
+
+  const denied = await authorizeZoneRead(request, zoneId);
+  if (denied) return denied;
 
   try {
     const hash = await hashId(zoneId);
@@ -187,12 +219,23 @@ export async function handleHistory(zoneId, env) {
 }
 
 /**
- * GET /api/audit/:auditId/findings
+ * GET /api/audit/:auditId/findings?zone_id=<zoneId>   (Authorization: Bearer required)
+ * The caller proves access to zone_id, and the audit must belong to that zone.
  */
-export async function handleAuditFindings(auditId, env) {
+export async function handleAuditFindings(auditId, request, env) {
   if (!AUDIT_ID_RE.test(auditId)) return err('Invalid audit ID format.', 400);
   if (!hasDB(env)) return json({ findings: [], storage_enabled: false });
+
+  const zoneId = (new URL(request.url).searchParams.get('zone_id') || '').trim();
+  if (!ZONE_ID_RE.test(zoneId)) return err('A zone_id query parameter is required to read findings.', 400);
+
+  const denied = await authorizeZoneRead(request, zoneId);
+  if (denied) return denied;
+
   try {
+    const meta = await getAuditMeta(env, auditId);
+    const zoneHash = await hashId(zoneId);
+    if (!meta || meta.zone_id_hash !== zoneHash) return err('Audit not found for this zone.', 404);
     const findings = await getFindings(env, auditId);
     return json({ audit_id: auditId, findings });
   } catch (e) {
@@ -201,11 +244,14 @@ export async function handleAuditFindings(auditId, env) {
 }
 
 /**
- * GET /api/drift/:zoneId
+ * GET /api/drift/:zoneId   (Authorization: Bearer <cf_token> required)
  */
-export async function handleDrift(zoneId, env) {
+export async function handleDrift(zoneId, request, env) {
   if (!ZONE_ID_RE.test(zoneId)) return err('Invalid zone_id.');
   if (!hasDB(env)) return json({ storage_enabled: false, message: 'Drift detection requires D1 storage binding.' });
+
+  const denied = await authorizeZoneRead(request, zoneId);
+  if (denied) return denied;
 
   try {
     const hash = await hashId(zoneId);
@@ -218,16 +264,34 @@ export async function handleDrift(zoneId, env) {
 }
 
 /**
- * GET /api/report/:key
+ * GET /api/report?zone_id=<zoneId>&audit_id=<auditId>   (Authorization: Bearer required)
+ * The raw R2 key is never accepted from or returned to the client. The caller
+ * proves access to zone_id; the audit must belong to that zone; and the key is
+ * resolved server-side.
  */
-export async function handleReportDownload(key, env) {
-  const decodedKey = decodeURIComponent(key);
-  if (!REPORT_KEY_RE.test(decodedKey)) return err('Invalid report key format.', 400);
-  if (!env.REPORTS) return err('Report storage not enabled.', 404);
-  const storage = new ReportStorage(env.REPORTS);
-  const report = await storage.getReport(decodedKey);
-  if (!report) return err('Report not found.', 404);
-  return json(report);
+export async function handleReportDownload(request, env) {
+  if (!env.REPORTS || !hasDB(env)) return err('Report storage not enabled.', 404);
+
+  const params = new URL(request.url).searchParams;
+  const zoneId = (params.get('zone_id') || '').trim();
+  const auditId = (params.get('audit_id') || '').trim();
+  if (!ZONE_ID_RE.test(zoneId)) return err('A zone_id query parameter is required.', 400);
+  if (!AUDIT_ID_RE.test(auditId)) return err('A valid audit_id query parameter is required.', 400);
+
+  const denied = await authorizeZoneRead(request, zoneId);
+  if (denied) return denied;
+
+  try {
+    const meta = await getAuditMeta(env, auditId);
+    const zoneHash = await hashId(zoneId);
+    if (!meta || meta.zone_id_hash !== zoneHash || !meta.report_r2_key) return err('Report not found for this zone.', 404);
+    const storage = new ReportStorage(env.REPORTS);
+    const report = await storage.getReport(meta.report_r2_key);
+    if (!report) return err('Report not found.', 404);
+    return json(report);
+  } catch (e) {
+    return err(`Report error: ${e.message}`, 500);
+  }
 }
 
 /**

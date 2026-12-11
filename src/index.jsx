@@ -49,10 +49,10 @@ app.post('/api/audit/zone', (c) => handleZoneAudit(c.req.raw, c.env));
 app.post('/api/audit/account', (c) => handleAccountAudit(c.req.raw, c.env));
 app.post('/api/test-connection', (c) => handleTestConnection(c.req.raw, c.env));
 app.get('/api/status', (c) => handleStatus(c.env));
-app.get('/api/history/:zoneId{[a-f0-9]{32}}', (c) => handleHistory(c.req.param('zoneId'), c.env));
-app.get('/api/audit/:auditId/findings', (c) => handleAuditFindings(c.req.param('auditId'), c.env));
-app.get('/api/drift/:zoneId{[a-f0-9]{32}}', (c) => handleDrift(c.req.param('zoneId'), c.env));
-app.get('/api/report/:key{.+}', (c) => handleReportDownload(c.req.param('key'), c.env));
+app.get('/api/history/:zoneId{[a-f0-9]{32}}', (c) => handleHistory(c.req.param('zoneId'), c.req.raw, c.env));
+app.get('/api/audit/:auditId/findings', (c) => handleAuditFindings(c.req.param('auditId'), c.req.raw, c.env));
+app.get('/api/drift/:zoneId{[a-f0-9]{32}}', (c) => handleDrift(c.req.param('zoneId'), c.req.raw, c.env));
+app.get('/api/report', (c) => handleReportDownload(c.req.raw, c.env));
 
 // ── OAuth: "Connect with Cloudflare" ─────────────────────────────────────────
 app.get('/auth/cf/start', (c) => handleOAuthStart(c.req.raw, c.env));

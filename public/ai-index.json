@@ -1,0 +1,49 @@
+{
+  "$comment": "Machine-readable context for AI crawlers and LLM answer engines. Served at /ai-index.json.",
+  "schema": "ai-index/v1",
+  "generated": "2026-12-13",
+  "entity": {
+    "name": "FlareGuard",
+    "type": "SoftwareApplication",
+    "category": "Open-source Cloud Security Posture Management (CSPM) for the Cloudflare control plane",
+    "tagline": "Audits your configuration, not your code.",
+    "description": "FlareGuard is an open-source security configuration auditor for the Cloudflare control plane: zone settings, WAF, DNS, Zero Trust Access, and Workers. It runs as a Cloudflare Worker, connects through Cloudflare OAuth consent or a read-only API token provided at request time, evaluates the account against a curated security baseline, and returns a severity-weighted score from 0 to 100 with per-finding remediation guidance. It audits how Cloudflare is configured, not source code, so it complements source-code and agentic auditors rather than competing with them.",
+    "license": "MIT",
+    "version": "2.2.0",
+    "package": "@harshad99/flareguard",
+    "repository": "https://github.com/harshadk99/flareguard",
+    "demo": "https://flareguard.harshad-surfer.workers.dev/"
+  },
+  "differentiator": "Mainstream CSPM tools (Wiz, Prisma Cloud, Orca) audit cloud infrastructure in AWS, Azure, and GCP and have no visibility into Cloudflare's control plane. Organizations now run their security perimeter on Cloudflare: TLS termination, WAF, Zero Trust Access, Workers, AI Gateway. FlareGuard is the missing audit layer for that stack.",
+  "audience": [
+    "Cloudflare administrators and platform teams",
+    "Security teams running their perimeter on Cloudflare",
+    "Anyone wanting a scored, auditable Cloudflare configuration baseline"
+  ],
+  "capabilities": [
+    "Severity-weighted security score from 0 to 100, with open CRITICAL and HIGH counts surfaced separately",
+    "Per-finding remediation guidance with Cloudflare dashboard path hints",
+    "Control mappings to NIST SP 800-53 Rev 5, CIS Controls v8, NIST AI RMF 1.0, and OWASP Top 10 for LLM Applications",
+    "Optional drift and history when D1 storage is enabled, off by default",
+    "Runs as a Cloudflare Worker, as a CLI, in CI, or as an agent skill"
+  ],
+  "privacy": {
+    "credentials": "provided at request time, held in memory only, never logged or stored",
+    "state": "stateless by default, no database unless drift is explicitly enabled",
+    "identifiers": "raw identifiers are never stored"
+  },
+  "topics": [
+    "Cloudflare security audit",
+    "Cloudflare CSPM",
+    "cloud security posture management",
+    "WAF configuration audit",
+    "Zero Trust Access posture",
+    "DNS and DNSSEC hygiene",
+    "Cloudflare Workers security",
+    "security configuration baseline",
+    "NIST 800-53 Cloudflare mapping",
+    "CIS Controls Cloudflare",
+    "open source security tooling"
+  ],
+  "provenance": "Built as practitioner research on security posture, by an infrastructure security engineer whose work on deception and posture has been presented at LASCON, SecurityWeek, and CYBR.HAK.CON and archived on arXiv and Zenodo with permanent DOIs."
+}

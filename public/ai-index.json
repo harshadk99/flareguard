@@ -1,7 +1,7 @@
 {
   "$comment": "Machine-readable context for AI crawlers and LLM answer engines. Served at /ai-index.json.",
   "schema": "ai-index/v1",
-  "generated": "2026-12-13",
+  "generated": "2026-12-24",
   "entity": {
     "name": "FlareGuard",
     "type": "SoftwareApplication",
@@ -9,7 +9,7 @@
     "tagline": "Audits your configuration, not your code.",
     "description": "FlareGuard is an open-source security configuration auditor for the Cloudflare control plane: zone settings, WAF, DNS, Zero Trust Access, and Workers. It runs as a Cloudflare Worker, connects through Cloudflare OAuth consent or a read-only API token provided at request time, evaluates the account against a curated security baseline, and returns a severity-weighted score from 0 to 100 with per-finding remediation guidance. It audits how Cloudflare is configured, not source code, so it complements source-code and agentic auditors rather than competing with them.",
     "license": "MIT",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "package": "@harshad99/flareguard",
     "repository": "https://github.com/harshadk99/flareguard",
     "demo": "https://flareguard.harshad-surfer.workers.dev/"

@@ -2,6 +2,25 @@
 
 All notable changes to FlareGuard will be documented in this file.
 
+## [2.3.0] - 2026-12-24
+
+Brings the published version up to the full live check set: **42 checks across 16 categories**, and adds continuous compliance assurance.
+
+### Added
+- **Account-security checks** (new **Account Security** category): account member 2FA enforcement and API-token hygiene (`ACC-003` flags account API tokens with account-wide or wildcard scope). Mapped to NIST IA-2, IA-5, AC-2, AC-6.
+- **AI Gateway DLP and spend-limit checks**, with framework mappings completed and enforced across the AI-surface checks.
+- **Continuous OSCAL assurance**: an evidence-over-time trail with missed-scan detection. New `assurance` subcommand plus `--evidence-dir` (append a timestamped OSCAL snapshot each run) and `--expect-every <dur>` (turn missed scans into explicit coverage-gap / stale findings, and report per-control regressions). Exits non-zero when the trail is broken, so continuity can be gated in CI separately from `--fail-on` / `--min-score`.
+
+### Changed
+- **Onboarding is now token-first** (read-only API token as the lead path; OAuth "Connect with Cloudflare" remains optional).
+- Landing page category-count tile and sample-report data corrected to match the live baseline.
+
+### Security
+- **Stored read-back endpoints now require zone-access authorization** (`/api/history/:zoneId`, `/api/audit/:auditId/findings`, `/api/drift/:zoneId`), so persisted audit data is not readable without proving access to the zone.
+
+### Fixed
+- Corrected three checks that had drifted from current Cloudflare behavior.
+
 ## [2.2.0] - 2026-11-29
 
 Brings the published CLI up to the full live check set: **38 checks across 15 categories**.
